@@ -1,5 +1,12 @@
 # 개발 일지
 
+## 2026-11-29 — 세계 에이전트 1단계: 스스로 움직일 재료 (12차 위에 덧붙임) · dist 2026-11-29a
+- 02 2절: 거짓말하는 핵심 NPC 2명 이상 → 3명 이상(상충 문장 고침). 숨기거나 거짓말하는 사람의 입을 여는 값(`bargain`), 사람이 쥔 핵심 단서의 두 번째 자리(`clueFallbacks`).
+- 02 4절: 진상 단계마다 그 단계를 드러내는 기점 하나 이상, 기점 `participants{required, standIn}`(선택).
+- 02 6절: 장소 숨을 자리 3곳·막을 곳 2곳(`blockable`)·`soundCarries`; NPC 핵심 사이 관계 2개 이상 → 핵심 NPC마다 관계 2개·핵심 사이 갈등 3개(상충 문장 고침), 못난 구석(`flaw`)·숨기는 사람 절반 이상; 적은 스스로 움직인다(역할·행동·전술표·퇴각); 8절 분량 표 갱신.
+- 03 3절·4절: `hides`·`flaw`·`bargain` 칸, 적 역할(`role`·`post`·`route`, lurk 추가)·행동(`behavior`)·전술표(`tactics`)·퇴각(`withdraw`) 필드 이름. 옛 `jolly` 언급 삭제.
+- 02a: 죠스 발췌에 핼의 `flaw`·`bargain`, 배출구 `blockable`, 상어의 role·route·behavior·tactics·withdraw, `clueFallbacks`(엔진 예시와 같음).
+
 ## 2026-11-28 — 12차 M(시청각과 UI)
 - 04 6-1: 음악은 엔진이 내지 않는다(긴장감 음악 삭제) — 엔진 소리는 환경음·날씨·효과음. 사용자 결정.
 
