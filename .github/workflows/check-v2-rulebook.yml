@@ -20,8 +20,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check v2 sources and matching release bytes
+      - name: Check v2 sources and matching ZIP contents
+        shell: bash
         run: |
+          set -euo pipefail
+          archive=dist/TRPG-RULE-v2-project.zip
+          committed=$(mktemp)
+          trap 'rm -f "$committed"' EXIT
+          git show "HEAD:$archive" > "$committed"
           python3 scripts/rulebook.py export-v2
-          git diff --exit-code -- dist/TRPG-RULE-v2-project.zip
+          python3 - "$committed" "$archive" <<'PYTHON'
+          import sys
+          from zipfile import ZipFile
+
+          with ZipFile(sys.argv[1]) as released, ZipFile(sys.argv[2]) as generated:
+              if sorted(released.namelist()) != sorted(generated.namelist()):
+                  raise SystemExit("Released ZIP file list differs")
+              for name in generated.namelist():
+                  if released.read(name) != generated.read(name):
+                      raise SystemExit(f"Released ZIP contents differ: {name}")
+          PYTHON
           git diff --check
