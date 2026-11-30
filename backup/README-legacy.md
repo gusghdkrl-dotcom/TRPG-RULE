@@ -24,11 +24,11 @@
 
 ## 설치와 교체
 
-**[최신 프로젝트 ZIP 다운로드](https://github.com/gusghdkrl-dotcom/TRPG-RULE/raw/refs/heads/main/dist/TRPG-RULE-project.zip)**
+**[구판 프로젝트 ZIP 다운로드](dist/TRPG-RULE-project.zip)**
 
 **배포 상태 안내(2026-11-19):** 일반 선택지3개·고정 바텀 HUD·결과 예고/장면 속 키퍼 해설 제거·하단 간략 판정·개별 NPC/적 외형 고정의 현재 소스와 ZIP을 함께 갱신했다. 정확한 판본은 ZIP의 `RULESET.json`/`RULESET.md`·`SHA256.json`으로 확인한다. 기존 ChatGPT 프로젝트 파일은 자동 교체되지 않으므로 최신 ZIP의 지침·룰북·작성 폼·RULESET 식별자를 함께 다시 등록해야 적용된다.
 
-별도 신규 캠페인: **[SCREAM_survival_rebuild_project.zip 다운로드](https://github.com/gusghdkrl-dotcom/TRPG-RULE/raw/refs/heads/main/dist/SCREAM_survival_rebuild_project.zip)**. 사용자가 이 패키지만 예외로 공개 승인했다. 범인·숨은 설정을 포함하므로 플레이어는 먼저 PLAYER_BRIEFING.md를 확인한다. 공통 룰북 ZIP과 별도이며, 기존 캠페인 정본/진행을 교체하는 세이브가 아니다.
+별도 신규 캠페인: **[SCREAM_survival_rebuild_project.zip 다운로드](dist/SCREAM_survival_rebuild_project.zip)**. 사용자가 이 패키지만 예외로 공개 승인했다. 범인·숨은 설정을 포함하므로 플레이어는 먼저 PLAYER_BRIEFING.md를 확인한다. 공통 룰북 ZIP과 별도이며, 기존 캠페인 정본/진행을 교체하는 세이브가 아니다.
 
 1. ZIP의 PROJECT_INSTRUCTIONS.md를 프로젝트 지침에 복사한다.
 2. 기존 게임용 룰북 소스를 제거/교체하고 sources의 **10개 Markdown(00-index~09-cards)**을 등록한다. 구판·개발 문서·삭제된09-notebook을 함께 남겨 검색이 섞이지 않게 한다. 실제 캠페인 비공개 정본은 별도로 보존한다.

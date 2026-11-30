@@ -2,10 +2,10 @@ name: Verify MCP v2 rulebook ZIP
 
 on:
   push:
-    branches: [main, docs/restructure-decisions-20261122]
+    branches: [main]
     paths: ['rules-v2/**', 'scripts/rulebook*.py', 'dist/TRPG-RULE-v2-project.zip', '.github/workflows/check-v2-rulebook.yml']
   pull_request:
-    branches: [main, docs/restructure-decisions-20261122]
+    branches: [main]
     paths: ['rules-v2/**', 'scripts/rulebook*.py', 'dist/TRPG-RULE-v2-project.zip', '.github/workflows/check-v2-rulebook.yml']
   workflow_dispatch:
 

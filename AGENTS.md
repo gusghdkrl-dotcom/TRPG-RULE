@@ -1,6 +1,6 @@
 # 저장소 작업 안내
 
-현행 룰북 브랜치는 `docs/restructure-decisions-20261122`다. 작업 시작 시 이 브랜치의 최신 HEAD와 자신의 변경 기준을 확인한다. 엔진 작업선은 [trpg-engine의 v2 브랜치](https://github.com/gusghdkrl-dotcom/trpg-engine/tree/feat/v2-campaign-creator-20261122)다.
+현행 룰북 브랜치는 `main`다. 작업 시작 시 이 브랜치의 최신 HEAD와 자신의 변경 기준을 확인한다. 엔진 작업선은 [trpg-engine의 v2 브랜치](https://github.com/gusghdkrl-dotcom/trpg-engine/tree/feat/v2-campaign-creator-20261122)다.
 
 1. [패치 규정](docs/PATCH_POLICY.md)과 [편집 절차](docs/EDITING.md)를 읽는다.
 2. [룰북 색인](rules-v2/README.md)에서 담당 파일을 찾아 그 본문과 직접 참조를 확인한다. 개발용 검색도 `rules-v2/`, `docs/`, `scripts/` 등 해당 경로에서 시작한다.

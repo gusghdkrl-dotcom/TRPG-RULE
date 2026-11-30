@@ -11,4 +11,4 @@
 | 과거 ZIP | [이전 배포](dist/) · [기존 보관 폴더](dist/archive/) |
 | **현행 DB 참고** | [저장소 테이블 정의 SQL](docs/sql/trpg-state-v2.sql) |
 
-과거 문서의 당시 경로와 도구 사용법은 이력으로 보존한다. 실행이 필요한 경우 해당 시점의 저장소를 기준으로 확인한다. 구판 main 기준 다운로드는 [구판 전체 ZIP](https://github.com/gusghdkrl-dotcom/TRPG-RULE/raw/refs/heads/main/dist/TRPG-RULE-project.zip)과 [SCREAM ZIP](https://github.com/gusghdkrl-dotcom/TRPG-RULE/raw/refs/heads/main/dist/SCREAM_survival_rebuild_project.zip)에 있다. 백업 이동 직전의 파일을 원래 경로에서 찾아야 하면 [이동 전 스냅샷](https://github.com/gusghdkrl-dotcom/TRPG-RULE/tree/2f5f9a02fd1a1d837eef905e5e8ddbab7e245124)을 연다.
+과거 문서의 당시 경로와 도구 사용법은 이력으로 보존한다. 실행이 필요한 경우 해당 시점의 저장소를 기준으로 확인한다. 구판 배포 파일은 [구판 전체 ZIP](dist/TRPG-RULE-project.zip)과 [SCREAM ZIP](dist/SCREAM_survival_rebuild_project.zip)에 있다. 백업 이동 직전의 파일을 원래 경로에서 찾아야 하면 [이동 전 스냅샷](https://github.com/gusghdkrl-dotcom/TRPG-RULE/tree/2f5f9a02fd1a1d837eef905e5e8ddbab7e245124)을 연다.

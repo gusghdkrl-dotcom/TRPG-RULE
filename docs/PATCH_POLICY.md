@@ -6,7 +6,7 @@
 
 ## 적용 범위
 
-현행 작업선은 `docs/restructure-decisions-20261122`다. 게임 원문은 [룰북 v2 색인](../rules-v2/README.md)에서 찾고, 생성 제출 폼은 엔진 도구 스키마와 `keeperNext`를 따른다. 과거 판본과 이전 배포는 [백업 색인](../backup/README.md)에 둔다.
+현행 작업선은 `main`다. 게임 원문은 [룰북 v2 색인](../rules-v2/README.md)에서 찾고, 생성 제출 폼은 엔진 도구 스키마와 `keeperNext`를 따른다. 과거 판본과 이전 배포는 [백업 색인](../backup/README.md)에 둔다.
 
 ## 1. 최신 기준과 실제 문제 확인
 

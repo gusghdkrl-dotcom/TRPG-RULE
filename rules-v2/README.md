@@ -19,7 +19,7 @@ AI 키퍼가 읽는 룰북이다. 항상 읽는 지침은 `PROJECT_INSTRUCTIONS.
 
 ## 설치·재개
 
-[최신 MCP v2 룰북 ZIP 다운로드](https://github.com/gusghdkrl-dotcom/TRPG-RULE/raw/refs/heads/docs/restructure-decisions-20261122/dist/TRPG-RULE-v2-project.zip)
+[최신 MCP v2 룰북 ZIP 다운로드](https://github.com/gusghdkrl-dotcom/TRPG-RULE/raw/refs/heads/main/dist/TRPG-RULE-v2-project.zip)
 
 `PROJECT_INSTRUCTIONS.md`를 프로젝트 지침에 복사하고, 같은 ZIP의 나머지 v2 Markdown을 프로젝트 소스로 교체한다. 실제 설치·재개 순서는 ZIP의 `UPLOAD_GUIDE.txt`에 있다. 구판 `rules/`·START_GAME·정본 템플릿을 함께 실행하지 않는다. v2의 작성 폼은 연결된 엔진의 도구 스키마와 `keeperNext`다.
 
