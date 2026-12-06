@@ -38,7 +38,8 @@
 | B3→ | 자동 | `[원작] … ` 또는 `[원작 직접 지정] …` 메시지 | `ui/message` | |
 | B4 | 키퍼 | (직접 적은 경우 판본 확인 후) 작품·무대를 남기고 자리를 연다 | `coc_work_choose`, `coc_setting_set`, `coc_creation_open` × N, `coc_table_open` | |
 | B5 | 사람 | 각자 생성 | 생성 카드 (A4와 같음) | |
-| B6 | 키퍼 | 마지막 자리가 차면 집필 의뢰를 보낸다 | `coc_commission` → 집필 모델 → `coc_package_import` | "시나리오를 의뢰하고 받아 오고 있습니다" |
+| B6 | 사람 | 마지막 자리가 차면 카드의 "시나리오를 제작해 넣어 주세요": 의뢰서를 받아 상위 모델에게 맡기고, 돌아온 엔진용 JSON을 넣어 "완료" | 카드 `trpg_v2_commission_get`, `trpg_v2_scenario_submit`(= `package.import`) | 의뢰서 받기·JSON 넣기·완료(오류는 전부 표시) |
+| B6→ | 자동 | 완료되면 카드가 `⟦카드⟧ 시나리오 완료`를 채팅으로 보낸다. 키퍼는 `coc_commission`·`coc_package_import`를 부르지 않는다 | `ui/message` | 그림 단계 |
 | B7 | 사람/키퍼 | 요청된 그림을 넣거나 넘긴다 | 카드 → `prep.picture`, `coc_image_attach` | 그림 n/M |
 | B8 | 사람 | "플레이 화면으로" | 카드 `[시작]` 메시지 → 키퍼 `coc_table_open` | 오프닝 |
 | B9 | 사람 | 오프닝·프롤로그를 누른다 | 플레이 카드 | |

@@ -70,7 +70,7 @@ $env:COC_CORE_STATE="$HOME\coc-campaign.json"; node server/main.mjs
 | 시작(준비된 사건 파일을 쓸 때) | 인원·성별(`coc_prep_seats`) 뒤 `coc_prep_prepared`(제목만). 장르 추첨·후보작·원작 선택 없이 조사자 생성으로 간다 | 준비 화면 |
 | 시작 | 인원·성별(`coc_prep_seats`, 엔진이 장르 추첨표 d100으로 장르를 뽑음), 뽑힌 장르 안의 원작 추천 6편(`coc_work_propose`, 메이저 3·중간 2·마이너 1, `coc_cleared`의 판본 제외) → `coc_work_choose`, `coc_setting_set` | 준비 화면에서 누름(`/try`만 있으면 채팅) |
 | 조사자 | `coc_creation_open` | 나이, 굴림, 시트, 확정 |
-| 집필 | `coc_commission`을 집필 모델에게 → `coc_package_import` → 그림 `coc_image_attach` | 그림 뽑기 |
+| 집필 | 준비 화면이 의뢰서를 내준다 → 플레이어가 시나리오 JSON을 넣고 "완료"(가져오기) → 그림 `coc_image_attach` (화면이 없으면 `coc_commission` → `coc_package_import`) | 의뢰서 받기, JSON 넣기, 완료, 그림 뽑기 |
 | 사건 | `coc_keeper_sheet`를 읽고 `coc_scene_register` | — |
 | 진행 | `coc_scene_view`, `coc_scene_declare`, `coc_scene_proceed`, 판정 열기 | 말로 선언, 굴림 |
 | 위협 | `coc_san_request`, `coc_combat_start`, `coc_chase_open`, `coc_keeper_roll` | 굴림과 대응 |
