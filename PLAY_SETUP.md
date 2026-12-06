@@ -67,6 +67,7 @@ $env:COC_CORE_STATE="$HOME\coc-campaign.json"; node server/main.mjs
 
 | 순서 | 키퍼 | 플레이어 (화면) |
 |---|---|---|
+| 시작(준비된 사건 파일을 쓸 때) | 인원·성별(`coc_prep_seats`) 뒤 `coc_prep_prepared`(제목만). 장르 추첨·후보작·원작 선택 없이 조사자 생성으로 간다 | 준비 화면 |
 | 시작 | 인원·성별(`coc_prep_seats`, 엔진이 장르 추첨표 d100으로 장르를 뽑음), 뽑힌 장르 안의 원작 추천 6편(`coc_work_propose`, 메이저 3·중간 2·마이너 1, `coc_cleared`의 판본 제외) → `coc_work_choose`, `coc_setting_set` | 준비 화면에서 누름(`/try`만 있으면 채팅) |
 | 조사자 | `coc_creation_open` | 나이, 굴림, 시트, 확정 |
 | 집필 | `coc_commission`을 집필 모델에게 → `coc_package_import` → 그림 `coc_image_attach` | 그림 뽑기 |
