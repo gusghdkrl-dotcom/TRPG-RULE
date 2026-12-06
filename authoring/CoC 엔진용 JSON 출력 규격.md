@@ -1,0 +1,349 @@
+# CoC 7판 시나리오 엔진용 JSON 출력 규격 (1.0 초안)
+
+집필 모델에게 [제작 규격](CoC%20시나리오북%20제작%20규격%202판.md)·[집필 지시서](CoC%20시나리오북%20집필%20지시서%202판.txt)와 함께 준다. 예시 파일: [JSON 예시.json](JSON%20예시.json).
+
+## 0. 지금 엔진이 받는 범위
+
+한 파일(`scenario-package.json`)에 아래를 담고, 가져오기(`coc_package_import`)가 통째로 읽는다. 형식이 틀리면 7장의 오류를 모두 모아 돌려주고 아무것도 올리지 않는다. 표시의 뜻:
+
+| 표시 | 뜻 |
+|---|---|
+| **등록** | 엔진이 그대로 받아 게임의 상태가 된다 (`scenario`) |
+| **명령** | 가져오기가 기존 도구의 입력으로 올린다 (`figures`, `spells`, `tomes`) |
+| **검사** | 가져오기가 확인하고 기록으로 남기는 머리 정보 |
+| **엔진 운영** | 가져온 뒤 엔진이 직접 쓴다: `extensions`의 `looks`(그림 의뢰에 실림), `handouts`·`images`(조건이 되면 화면에 공개), `npcProfiles`(인계), `combatProfiles`(수치에 합침), `prologue`, `replacementMotive` |
+| **키퍼 운영** | 엔진은 형식만 확인해 키퍼 자료로 보관한다. 때를 판단해 도구를 내는 것은 키퍼다: `sanity`, `hazards`, `rewards`, `lockedRoutes`, `laterAdditions` |
+
+## 1. 파일의 최상위
+
+| 필드 | 필수 | 상태 | 내용 |
+|---|---|---|---|
+| `format` | 필수 | 검사 | `"coc-scenario-package"` |
+| `formatVersion` | 필수 | 검사 | `"1.0-draft"` |
+| `book` | 필수 | 검사 | `{bookId, revision, title, language, work:{originalTitle, medium, year, edition, scope}, rulesEra, setting?, settingNote?}` |
+| `investigatorIds` | 필수 | 검사 | 의뢰 자료의 조사자 id를 빠짐없이, 더하지 않고 그대로. 다르면 거절한다 |
+| `scenario` | 필수 | 등록 | 2장. **여기에는 이 규격에 적힌 필드 말고는 넣지 않는다** (모르는 필드가 하나라도 있으면 거절) |
+| `figures` | 선택 | 명령 | 3장. 싸우거나 수치가 필요한 인물·동물 |
+| `spells`, `tomes` | 선택 | 명령 | 3장 |
+| `extensions` | 선택 | 엔진·키퍼 운영 | 6장 |
+| `refs` | 선택 | 검사 | `{항목id: {book: "책의 절 제목", ledger: ["org_…"], rule: "K p.124"}}` |
+
+`book.work`의 다섯 값은 의뢰 자료의 `bookWork`를 글자 그대로 옮긴다(번역·다듬기 없이). 게임에서 고른 작품·판본과 다르면 `WORK_MISMATCH`로 거절한다.
+
+### 무대와 수치 기준
+
+작품의 무대는 무엇이든 된다(고대·중세·근대·현대·SF). 규칙과 수치는 `book.rulesEra`(`"1920s"` 과거 무대, `"modern"` 현대·미래 무대)의 7판 그대로이고, **이름과 로어만** `book.setting`으로 바꾼다. 시대마다 새 규칙이나 새 표를 만들지 않는다. 참조와 id는 바꾸기 전의 룰북 이름을 쓴다.
+
+| `book.setting` 필드 | 필수 | 내용 |
+|---|---|---|
+| `label` | 필수 | 화면에 보일 무대 이름 |
+| `lore` | 선택 | 플레이어가 읽어도 되는 세계 설명 |
+| `money` | 선택 | 돈의 단위 이름. 금액은 그대로 |
+| `names.skills` | 선택 | `{"Drive Auto": "마차 몰기"}` 룰북의 영어 기능 이름 → 보일 이름 |
+| `names.occupations` | 선택 | `{직업id: 보일 이름}` |
+| `names.items` | 선택 | `{상점의 물건 이름 또는 무기 id: 보일 이름}` |
+| `replace.skills` | 선택 | 그 무대에 **없는** 기능 → 대신하는 룰북 기능 또는 `null`. `{"Drive Auto": "Ride", "Firearms (Handgun)": "Firearms (Bow)"}` |
+| `replace.items` | 선택 | 없는 물건·무기 → `goods`의 새 물건, 있는 물건, 상점의 무기(`w:bow`, `w:crossbow` …) 또는 `null` |
+| `goods` | 선택 | 그 무대의 새 물건 `{이름: {price, use, group?, size?(worn·tiny·mid·hand), icon?, lore?}}` |
+
+**없는 것은 이름만 바꾸지 말고 바꾼다.** 자동차가 없는 무대는 운전을 승마(`Ride`: 말·마차)로, 총이 없는 무대는 총기 기능을 `Firearms (Bow)`(활·석궁)로 대신한다. 총기 기능을 바꾸면 그 총들은 상점에서 저절로 빠지고, 지급품은 `replace.items`에 적은 것으로 바뀌거나 빠진다. 직업의 해당 기능 자리는 대신하는 기능이 되고, 대신할 것이 없거나 겹치면 자유 선택 한 칸이 된다. 새 무기 수치는 만들지 않는다. `Credit Rating`, `Cthulhu Mythos`, `Language (Own)`, `Dodge`는 뺄 수 없다.
+
+게임이 작품을 고를 때 이미 세계 설정을 정했으면 그것이 우선하고, `rulesEra`는 같아야 한다. `settingNote`는 키퍼에게만 보이는 연대 차이의 메모다.
+
+파일은 UTF-8의 순수 JSON이다. 주석, 끝 쉼표, 설명 문장을 섞지 않는다.
+
+## 2. 공통 ID와 참조 규칙
+
+- 형식: 소문자 영문으로 시작하고 소문자·숫자·밑줄만. `^[a-z][a-z0-9_]*$`
+- 접두어: 장소 `pl_` · 인물·개체 `npc_` · 물건 `it_` · 단서 `cl_` · 단서의 길 `src_` · 상태 `fl_` · 사건 `ev_` · 결말 `end_` · 핸드아웃 `ho_` · 이미지 `img_` · SAN 노출 `san_` · 위험 `hz_` · 보상 `rw_` · 후속 추가 `add_` · 주문 `sp_` · 책 `tm_` · 원작 대조 `org_`
+- ID는 **패키지 전체에서 하나씩**만 쓴다. (`src_`는 단서 안에서만 달라도 되지만, 전체에서 다르게 쓰는 것을 권한다.)
+- 조사자 id는 받은 그대로 쓴다. 접두어 규칙을 적용하지 않는다.
+- **책과 JSON은 같은 ID를 쓴다.** 책의 장소·인물·사건·단서·핸드아웃의 제목 옆에 `[pl_station]`처럼 적는다.
+- 수정판에서 ID의 뜻을 바꾸거나 다시 쓰지 않는다. 없앤 ID는 비워 둔다.
+- 참조는 모두 이 파일 안에 있는 ID여야 한다. 책에만 있는 대상을 가리키지 않는다.
+- 책과 JSON이 다르면 **책이 기준**이며, JSON을 고친다.
+
+## 3. 공개 정보와 키퍼 전용 정보
+
+플레이어의 공유 화면에 그대로 뜨는 글은 아래뿐이다. **여기에는 아직 밝혀지지 않은 사실, 숨은 이름, 키퍼의 판단을 쓰지 않는다.**
+
+| 공개 필드 | 뜨는 때 |
+|---|---|
+| `scenario.title`, `premise` | 시작부터 |
+| `scenario.motives.<조사자>` | 시작부터 |
+| `scenario.places.<id>.name`, `arrive` | 조사자가 그곳에 있을 때 |
+| `places.<id>.when[].text` | 그곳에 있고 상태가 성립할 때 |
+| `scenario.clues.<id>.text` | 단서를 얻었을 때 |
+| `events[].effects[]`의 `{place, now}`의 `now` | 사건이 일어난 뒤 그 장소에 |
+| `extensions.handouts.<id>.title`, `text` | 공개 조건이 성립한 뒤 |
+| `extensions.images.<id>`의 그림과 `caption` | 공개 조건이 성립한 뒤 |
+| `extensions.npcProfiles.<id>.takeover.publicIntro` | 인계 후보로 제시할 때 |
+
+그 밖의 모든 글은 키퍼 전용이다. 특히 `truth`, `keeper`, `wants`, `knows`, `means`, `opens`, `how`, `closing`, `endings`, `events[].title`·`happens`, 인물·물건의 `name`과 `when[].text`. 공개 필드를 쓸 때는 "이 장면만 본 플레이어가 이미 알 수 있는가"를 확인한다.
+
+## 4. `scenario` (등록)
+
+| 필드 | 필수 | 형식·조건 |
+|---|---|---|
+| `scenarioId` | 필수 | id |
+| `title`, `premise` | 필수 | 글, 공개 |
+| `truth` | 필수 | 글. 시작 시점의 실상 |
+| `startPlace` | 필수 | `places`의 id |
+| `startTime` | 필수 | 0–1439. 하루의 분 (16:40은 1000) |
+| `motives` | 필수 | `{조사자id: 글}`. 참가 조사자 전원 |
+| `places` | 필수 | `{pl_: {name, arrive, keeper?, when?}}` |
+| `routes` | 선택 | `[{from, to, minutes, unless?}]`. 양방향. `minutes`는 1 이상의 정수. `unless`의 상태가 **모두** 서면 닫힘 |
+| `npcs` | 선택 | `{npc_: {name, at, wants, knows, means, keeper?, monster?, when?}}`. `at`은 장소 id 또는 `null`(아직 없음). `knows`는 글의 목록 |
+| `items` | 선택 | `{it_: {name, at, keeper?, when?}}`. `at`은 장소·인물·조사자 id 또는 `null` |
+| `clues` | 필수 | `{cl_: {text, opens, key, sources}}`. 없으면 `{}` |
+| `flags` | 선택 | `["fl_…"]`. 여기 선언한 상태만 쓸 수 있음 |
+| `events` | 선택 | 시한 사건 |
+| `endings` | 선택 | `[{id, title, keeper, all?, none?, after?}]`. `all`·`none`·`after` 중 하나 이상. `title`은 키퍼용. 플레이어가 해내는 결말은 그 일을 `all`의 상태로 적고, 뒤늦게 결과가 나타나는 일은 먼저 세우는 상태를 `requires`로 한 사건으로 적음(전원이 쓰러진 뒤에도 해낸 것으로 칠 수 있는 결말은 이런 것뿐) |
+| `closing` | 선택(집필본에는 필수) | 언제 맺을 수 있고 해결·부분 해결·철수·방치 뒤에 무엇이 남는지 |
+
+**지켜야 하는 조건**
+
+- 모든 장소는 `startPlace`에서 `routes`로 이어져야 한다. 처음에 없는 길 너머의 장소는 `extensions.laterAdditions`에 둔다.
+- 장소·인물·조사자의 id는 겹치지 않는다.
+- `unless`·`requires`·`all`·`none`·`flags`는 하나여도 목록이다.
+- `monster`는 `deep_one`, `ghoul`, `dark_young`, `mi_go`, `star_spawn`, `wolf`만. 그 밖의 존재는 `monster`를 쓰지 않고 `figures`에 수치를 둔다.
+
+### `when` (장소·인물·물건)
+
+`[{all?, none?, text?, keeper?}]`. `all`·`none` 중 하나는 필수, `text`·`keeper` 중 하나는 필수. 도중에 달라지는 사실은 고정 필드(`arrive`, `keeper`)가 아니라 여기에 쓴다.
+
+### 단서
+
+`sources`는 하나 이상: `{id, (at | npc | item 중 정확히 하나), how, skill?, difficulty?, minutes, unless?}`
+
+- `skill`과 `difficulty`(`regular`·`hard`·`extreme`)는 함께 쓰거나 함께 뺀다. 둘 다 없으면 굴림 없이 얻는다.
+- `skill`은 룰북의 영어 이름(`Spot Hidden`, `Library Use`, `Science (Biology)`) 또는 특성치(`INT`). 시트에 값이 비어 있는 `Appraise`는 쓰지 않는다.
+- `minutes`는 0 이상의 정수이며 빼면 거절된다.
+- `key: true`인 단서는 시작 때 닿을 수 있는 서로 다른 길이 둘 이상이거나, 굴림 없는 길이 있어야 한다.
+
+### 시한 사건
+
+`{id, at, title, happens, requires?, unless?, where?, place?, effects}`
+
+- `at`은 시작 뒤 지난 분(1 이상). 다음 날 같은 시각은 +1440.
+- 조건: `requires` 상태가 모두 서고, `unless`가 성립하지 않고, `where`(`{npc, at}` 또는 `{item, at}`)가 모두 맞을 때 일어난다.
+- `place`: 장소 id 또는 목록. 거기 있는 조사자가 목격한다.
+- `effects`는 목록(비어도 됨): `{set}` · `{clear}` · `{npc, to}` · `{item, to}` · `{place, now}`
+- 사건은 **시각이 있는 일**만이다. 행동에 반응하는 일은 대상의 `keeper`에 적는다.
+
+## 5. `figures`, `spells`, `tomes` (명령)
+
+### `figures` → `coc_npc_create`
+
+| 필드 | 필수 | 형식 |
+|---|---|---|
+| `npcId` | 필수 | `scenario.npcs`의 id |
+| `name` | 선택 | |
+| `era` | 필수 | `book.rulesEra`와 같게 |
+| `characteristics` | 필수 | `STR, CON, SIZ, DEX, POW`는 1 이상 필수. `APP, INT, EDU`는 선택 |
+| `hp` | 필수 | 1 이상 |
+| `build` | 필수 | -2 이상 |
+| `damageBonus` | 필수 | `"-2"`, `"-1"`, `"0"`, `"+1D4"`, `"+1D6"` … |
+| `skills` | 선택 | `{"Fighting (Brawl)": 55, "Dodge": 30}`. 싸울 수 있으면 둘 다 |
+| `attacksPerRound` | 선택 | 1–20 |
+| `neverOutnumbered` | 선택 | true/false |
+
+`figures`만 있으면 **맨몸 공격(1D3+DB)과 목록에 있는 무기**로 싸운다. 짐승의 물기처럼 고유한 공격, 이동력, 타고난 장갑은 같은 id로 6장의 `combatProfiles`에 적으면 가져올 때 수치에 합쳐진다.
+
+### `spells` → `coc_spell_add`
+
+`{spellId, catalogue}` 또는 `{spellId, spell:{name, mp, san, pow?, greater, casting}}`. `mp`·`san`은 숫자나 주사위 식, `casting`은 `"instant"`, `{"rounds": n}`, `{"minutes": n}`. `pow`가 있으면 `greater: true`.
+
+### `tomes` → `coc_tome_add`
+
+`{bookId, catalogue, spells?}` 또는 `{bookId, book:{title, language, san, cmi, cmf, rating, weeks}, spells?}`. `spells`는 위의 `spellId` 목록.
+
+룰북의 값은 확인한 것만 쓴다. 모르면 비우고 편집 기록에 "확인 대기"로 남긴다.
+
+## 6. `extensions`
+
+모든 항목은 `{id: {…}}` 꼴의 묶음이다(`laterAdditions`, `lockedRoutes`는 목록).
+
+### 공개 조건 `reveal`
+
+목록이며 **하나라도** 성립하면 공개한다. 각 원소는 아래 중 정확히 하나.
+
+| 원소 | 뜻 |
+|---|---|
+| `{"start": true}` | 첫 장면부터 |
+| `{"clue": "cl_x"}` | 그 단서를 누군가 얻었을 때 |
+| `{"event": "ev_x"}` | 그 사건이 실제로 일어났을 때 |
+| `{"flags": ["fl_a","fl_b"]}` | 적은 상태가 모두 설 때 |
+| `{"keeper": "언제 주는지"}` | 기계로 판단할 수 없어 키퍼가 직접 공개 |
+
+### `handouts`
+
+| 필드 | 필수 | 내용 |
+|---|---|---|
+| `title` | 필수 | 공개 제목. 제목이 진상을 알려 주지 않게 |
+| `kind` | 필수 | `letter`, `record`, `news`, `telegram`, `map`, `testimony`, `picture` |
+| `text` | `image`가 없으면 필수 | 플레이어가 읽는 실제 문구 전체 |
+| `image` | 선택 | `img_` |
+| `reveal` | 필수 | 공개 조건 |
+| `to` | 선택 | `"discoverer"`(기본) 또는 `"all"` |
+| `clues` | 선택 | 이 자료가 담은 사실의 `cl_` 목록 |
+| `keeper` | 선택 | 해석, 오류, 훼손·분실 때의 처리 |
+
+### `images`
+
+| 필드 | 필수 | 내용 |
+|---|---|---|
+| `of` | 필수 | `pl_`·`npc_`·`it_`·`ho_` 중 하나의 id, 또는 조사자 id |
+| `role` | 필수 | `place`, `portrait`, `map`, `handout` |
+| `sourcing` | 필수 | `generate`(새로 그림), `original_work`(확정 판본의 원작 이미지), `silhouette`(공통 실루엣) |
+| `brief` | `generate`·`original_work`면 필수 | 무엇이 보여야 하는지, 원작이면 판본과 장면 위치. 숨은 것을 그리지 않는다 |
+| `caption` | 선택 | 공개 글 |
+| `reveal` | 필수 | 공개 조건 |
+
+JSON에는 그림 파일이나 인터넷 주소를 넣지 않는다. 그림은 나중에 그림 자체(`data:image/png|jpeg|webp;base64`)로 `img_` id에 붙이며, 시작할 때 비어 있어도 되고 게임 중에 넣어도 된다. 화면에 쓰이는 곳: `role: place`는 그 장소의 배경, 인물의 `portrait`는 그 인물의 얼굴, 조사자의 `portrait`는 수첩, `handout`·`map`은 자료 문서. 그림이 없는 자리는 공통 실루엣이다.
+
+### `looks` (외형 참고)
+
+`{조사자id 또는 npc_id: {reference, nationality, source, note?}}`. **모든 조사자**와 **모든 주요 인물**(`npcProfiles`에서 `kind: "person"`, `major: true`)에게 필수다.
+
+- `reference`: 실존 배우·유명인 한 명. `nationality`: 그 사람의 국적·인종.
+- `source`: 의뢰한 판본의 원작에 그 인물을 연기한 배우가 있으면 **반드시 그 배우**를 쓰고 `"original_cast"`. 배우가 없는 매체(소설·게임 등)나 창작 인물·조사자는 `"chosen"`으로, 세계관과 그 인물의 성격·나이·분위기에 가장 어울리는 배우를 고른다.
+- 고르게 하지 않고 이미지 요청에 바로 쓴다. 배우가 누구인지 확인할 수 없으면 지어내지 말고 `"chosen"`으로 한다.
+
+### `npcProfiles` (인계와 이미지)
+
+모든 `scenario.npcs`의 인물에 적는 것을 권한다.
+
+| 필드 | 필수 | 내용 |
+|---|---|---|
+| `kind` | 필수 | `person`, `animal`, `creature` |
+| `major` | 필수 | 개별 이미지를 받는 주요 인물인가. 아니면 실루엣 |
+| `image` | 선택 | `img_` |
+| `takeover.eligible` | 필수 | 조사자 교체로 이어받을 수 있는가. `person`만 true 가능 |
+| `takeover.reason` | 필수 | 되는/안 되는 이유. 사건의 진상·해결을 쥔 **핵심 인물은 false** |
+| `takeover.joinReason` | eligible이면 필수 | 합류할 이유 |
+| `takeover.availableWhen` | 선택 | `{all?, none?}`. 이미 등장했고 아직 가능한 상태 |
+| `takeover.publicIntro` | eligible이면 필수 | 플레이어가 고를 때 보는 소개. 비밀 없이 |
+| `takeover.sheetSeed` | eligible이면 필수 | `{age, gender, occupation, skills, characteristics?}`. 책이 정한 값. 나머지 시트는 인계할 때 채운다 |
+| `takeover.knows` | eligible이면 필수 | 이어받은 플레이어에게 알려 줄 사실의 목록. **그 인물이 실제로 아는 것만** 적는다. 그 인물이 출처인 단서가 있다고 저절로 알게 되지 않는다(이 목록이나 플레이에서 안 것을 키퍼가 기록한다) |
+
+이어받는 인물의 위치·부상·소지품은 그때의 플레이 상태를 쓰므로 여기에 적지 않는다. 시트의 나머지는 인계하는 순간 만들고 `sheetSeed`의 값은 고정한다. `npcProfiles`에 없는 인물은 이어받을 수 없다.
+
+### `combatProfiles`
+
+`{npc_: {mov, swim?, fly?, armor?:[{name, points}], attacks:[{id, name, skill, damage, db, impales, perRound?, onHit?, keeper?}], behaviour, leaves}}`
+
+- `attacks`를 하나라도 적으면 **맨몸 공격을 대신한다**(주먹질도 하는 인물이면 그것도 한 항목으로 적는다). 비워 두면 맨몸과 목록 무기를 쓴다.
+- 고유 공격은 **근접만**이다. 쏘거나 뿜는 공격은 목록의 무기가 아니면 `keeper` 글과 `hazards`로 적는다.
+- `id`는 그 인물 안에서만 겹치지 않으면 된다. 게임에서는 `npc_dog.bite`처럼 부른다.
+- `damage`는 주사위 식(`"2D6"`, `"1D8+2"`), `db`는 `"full"`, `"half"`, `"none"`.
+- `skill`은 `figures.skills`에 있는 `Fighting` 계열 기능.
+- `perRound`: 한 라운드에 한 번만 하는 공격이면 `1`, 아니면 적지 않는다. 라운드당 총 공격 횟수는 `figures.attacksPerRound`.
+- `onHit`: `{poison: "very_mild"|"mild"|"strong"|"lethal"}`. 맞으면 키퍼에게 알려지고, 독은 7판의 독 규칙으로 키퍼가 처리한다(`very_mild`는 선택 규칙을 켠 게임만).
+- `armor`: `[{"name": "두꺼운 가죽", "points": 3}]`.
+- `monster`로 정한 룰북의 괴물은 룰북의 공격·장갑·이동력을 쓰며, 여기 적은 값은 쓰지 않는다. 자기 수치의 괴물은 `monster` 없이 `figures`로 적는다.
+- `behaviour`: 노리는 대상과 접근 방식. `leaves`: 물러나거나 끝나는 조건.
+
+### `sanity` → `coc_san_request`의 입력
+
+| 필드 | 필수 | 내용 |
+|---|---|---|
+| `source` | 필수 | 실제로 접한 광경 (키퍼용) |
+| `goal` | 필수 | 플레이어가 읽는 한 줄 (공개) |
+| `loss` | 필수 | `"성공/실패"`. 예 `"0/1D4"`, `"1/1D6+1"` |
+| `mythos` | 필수 | true/false |
+| `creature` | 선택 | 같은 종의 누적 상한에 쓰는 이름 (신화 존재) |
+| `undeniable` | 선택 | `mythos`가 true일 때만 |
+| `when` | 필수 | `{place?, npc?, event?, flags?, note}`. 누가 언제 접하는지 |
+
+노출 id(`san_`)가 곧 조우의 이름이다. **같은 공포는 같은 id**를 써서 한 사람이 두 번 굴리지 않게 한다.
+
+### `hazards`
+
+`{source, goal?, when:{…, note}, roll?:{skill, difficulty}, damage?:{dice | severity | amount}, poison?:{band}, onSuccess, onFail}`
+
+`severity`는 `minor`, `moderate`, `severe`, `deadly`, `terminal`, `splat`. `damage`는 셋 중 정확히 하나.
+
+### `rewards` → `coc_san_award`
+
+`{occasion, dice, when:{all?, none?}, endings?, keeper}`. `dice`는 `"1D6"`, `"1D4+1"` 꼴. SAN이 아닌 보상(물건·돈·관계)은 `keeper`에 적고 `dice`를 뺀다.
+
+### `lockedRoutes`
+
+`[{from, to, minutes, requires:["fl_x"], note}]`. 발견·해제 뒤에 열리는, **이미 있는 두 장소**의 길.
+
+### `laterAdditions` → `coc_scene_extend`
+
+`[{id, when, why, add:{places?, routes?, npcs?, items?, clues?, flags?}}]`
+
+숨은 장소처럼 처음에는 닿는 길이 없는 것을 둔다. `add`의 모양은 `scenario`와 같고, 같은 조건 검사를 받는다. 시각이 정해진 `events`는 넣지 않는다(보탤 때 이미 지난 시각이면 거절된다).
+
+### `prologue`
+
+`{lines:["…"], firstGoal, firstPlace}`. `firstPlace`는 `scenario.startPlace`와 같아야 함. 게임 시작 흐름(원작 선택 → 의뢰)으로 쓰는 파일에는 반드시 넣음. 공동 출발 상황과 첫 목표만. 전부 공개 글이다. 조사자별 개인 이야기와 시작 아이템 선택은 쓰지 않는다.
+
+### `replacementMotive`
+
+글 하나. 도중에 들어오는 새 조사자에게 보여 줄 참여 이유(공개). 진상을 담지 않는다.
+
+## 7. 오류 응답
+
+가져오기는 오류를 **한 번에 모두** 돌려준다. 아래 JSON을 그대로 집필 모델에게 보낸다.
+
+```json
+{
+ "ok": false,
+ "bookId": "example_lamp",
+ "revision": 1,
+ "errors": [
+  {
+   "severity": "error",
+   "code": "REF_MISSING",
+   "itemId": "cl_ledger",
+   "path": "scenario.clues.cl_ledger.sources[1].at",
+   "got": "pl_cellar",
+   "problem": "없는 장소를 가리킨다",
+   "fix": "scenario.places에 pl_cellar를 추가하거나, 있는 장소 id로 바꾼다"
+  }
+ ]
+}
+```
+
+| `code` | 심각도 | 뜻 |
+|---|---|---|
+| `JSON_PARSE` | error | JSON이 아님 |
+| `UNKNOWN_FIELD` | error | 규격에 없는 필드 |
+| `MISSING` | error | 필수 필드 없음 |
+| `TYPE` | error | 값의 형식·범위가 다름 |
+| `ID_FORMAT`, `ID_DUPLICATE` | error | id 규칙 위반 |
+| `REF_MISSING` | error | 없는 id를 참조 |
+| `INVESTIGATOR` | error | 받은 조사자 id와 다름, 동기·외형 참고 누락 |
+| `LOOK_MISSING` | error | 주요 인물의 외형 참고 누락 |
+| `SETTING` | error | 세계 설정이 틀리거나 게임에서 정한 수치 기준과 다름 |
+| `ENGINE` | error | 위의 검사를 지났으나 엔진이 거절함. `problem`에 엔진의 이유 |
+| `UNREACHABLE_PLACE` | error | 시작 장소에서 닿지 않음 |
+| `KEY_CLUE_ONE_WAY` | error | 핵심 단서의 길이 하나이고 굴림이 필요 |
+| `SKILL_UNKNOWN` | error | 없는 기능 이름 |
+| `FIGURES_MISSING` | error | 공격이나 수치를 전제하는데 `figures`·`monster`가 없음 |
+| `FORMAT_LOSS`, `FORMAT_DICE` | error | SAN 손실식·주사위 식 오류 |
+| `WORK_MISMATCH` | error | 고른 작품과 `book.work`가 다름. 의뢰 자료의 `bookWork`를 그대로 옮긴다 |
+| `NEVER_REVEALED` | error | 어떤 조건으로도 공개될 수 없는 자료 |
+| `PUBLIC_LEAK` | warning | 공개 글에 숨은 이름이나 사실이 보임 |
+| `NOT_YET_AUTOMATIC` | warning | 키퍼 운영 항목(0장). 고칠 것 없음 |
+| `UNUSED` | warning | 룰북의 괴물에 적어 쓰이지 않는 공격·장갑 |
+
+**집필 모델에게 함께 보내는 지시**
+
+> 아래 오류를 고쳐 `scenario-package.json` 전체를 다시 출력하라. ID는 바꾸지 말고 `book.revision`을 1 올려라. 오류와 관계없는 내용은 그대로 둔다. 고친 것이 책의 사실에 영향을 주면 해당 절의 수정문도 함께 내라. 확인할 수 없는 값은 지어내지 말고 무엇이 필요한지 적어라.
+
+오류 응답은 게임에 올리기 전의 형식 확인이다. 시작한 뒤의 책은 정본이며 고쳐 다시 올리지 않는다.
+
+## 8. 납품 전에 스스로 확인할 것
+
+1. 책의 모든 장소·인물·단서·사건·핸드아웃 ID가 JSON에 있고, 반대도 같다.
+2. 모든 참조가 존재한다. 모든 장소에 닿는다.
+3. 핵심 단서마다 둘째 길 또는 굴림 없는 길이 있다.
+4. 공개 필드를 처음부터 순서대로 읽어도 진상이 드러나지 않는다.
+5. 공격할 수 있는 개체마다 `figures`(또는 `monster`)와 `combatProfiles`가 있다.
+6. SAN·피해·보상의 수치가 책의 표와 같다.
+7. `closing`이 해결·부분 해결·철수·방치를 모두 다룬다.

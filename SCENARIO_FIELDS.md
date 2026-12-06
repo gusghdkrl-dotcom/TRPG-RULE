@@ -1,0 +1,97 @@
+# 사건 등록 필드 (`coc_scene_register`의 `scenario`)
+
+우리 구현의 저장 형식이다. 책의 형식이 아니다. 만드는 기준은 [SCENARIO_CRITERIA.md](SCENARIO_CRITERIA.md). 적지 않은 이름의 필드는 거절한다.
+
+호출: `coc_scene_register{requestId, scenario, investigatorIds}`. 조사자 id는 `coc_roll_view`의 `investigators`에 있다. **만들기 전에 조사자마다 `coc_keeper_sheet{investigatorId}`로 직업·특성치·기능치·Credit Rating·배경을 읽는다. 여기의 `skills`는 값이 정해진 것만이다. 없는 기능(예: `Fighting (Brawl)`, Demolitions)은 대개 기본치로 굴릴 수 있다. Appraise처럼 시트에 값이 비어 있는 기능은 굴림이 `unresolved_base`로 거절되며 이 도구에는 값을 정하는 길이 없으므로, 단서의 길로 삼지 않는다.** 누가 무엇을 잘하는지 모르고 단서에 판정을 걸지 않는다.
+
+`unless`·`requires`·`all`·`none`·`flags`는 어디에 있든 **상태 이름의 목록**이다(하나여도 `["이름"]`). `events`·`routes`·`effects`·`endings`·`sources`·`knows`도 목록이다. id는 비어 있지 않은 글이면 된다(영문과 밑줄을 권한다).
+
+**화면에 나오는 글**: `title`, `premise`, 각 조사자의 `motives`, 조사자가 지금 있는 장소의 `name`·`arrive`·`when[].text`, 알게 된 단서의 `text`, 사건 효과 `{place,now}`의 `now`, 선언의 `text`, 키퍼의 `coc_scene_narrate`와 결말 글. 여기에는 비밀을 쓰지 않는다. 나머지는 키퍼만 읽는다.
+
+**고정 글과 지금의 글**: `arrive`·`keeper`·`wants`·`knows` 같은 고정 필드는 이야기 내내 그대로 읽힌다. 도중에 달라지는 사실(배가 있다, 상자가 닫혀 있다, 누가 깨어 있다)은 고정 필드에 쓰지 말고 `when`에 쓴다.
+
+## 전체
+
+| 필드 | 값 |
+|---|---|
+| `scenarioId` | id 문자열 |
+| `title`, `premise`, `truth` | 글. `truth`는 키퍼만 |
+| `startPlace` | `places`의 id |
+| `startTime` | 시작 시각, 하루의 분 (19:00은 1140) |
+| `motives` | `{조사자id: 글}`. 참가 조사자 전원 |
+| `places` | `{id: {name, arrive, keeper?, when?}}` |
+| `routes` | `[{from, to, minutes, unless?}]`. 양방향, `minutes` 1 이상. 모든 장소가 `startPlace`에서 이어져야 함. `unless`의 상태가 서면 길이 닫힘 |
+| `npcs` | `{id: {name, at, wants, knows, means, keeper?, monster?, when?}}`. `at`은 장소 id 또는 `null`, `knows`는 글의 목록. `monster`는 `deep_one`, `ghoul`, `dark_young`, `mi_go`, `star_spawn`, `wolf` 중 하나 |
+| `items` | `{id: {name, at, keeper?, when?}}`. `at`은 장소·인물·참가 조사자 id 또는 `null`(시작할 때 지닌 것은 그 조사자 id) |
+| `clues` | `{id: {text, opens, key, sources}}`. `opens`는 이 단서가 여는 다음 길(키퍼용) |
+| `flags` | 상태 이름의 목록. 여기 적은 것만 쓸 수 있음 |
+| `events` | 시한 사건의 목록 |
+| `closing` | 글(선택). 키퍼만. 언제 맺을 수 있고 해결·실패·철수·방치 뒤에 무엇이 남는지. 만드는 기준에서는 적는다 |
+| `endings` | 목록(선택). 비거나 하나여도 된다 |
+
+`items`·`flags`·`events`·`routes`·`npcs`는 비어도 되고 생략할 수 있다. `clues`는 비어도 `{}`로 적는다. `closing`·`endings`도 생략할 수 있다. 나머지는 필수다.
+
+`truth`는 등록 때의 글이며 바뀌지 않는다. 시작 시점의 상황으로 적고, 지금의 상황은 `state`·`flags`에서 읽는다.
+
+장소·인물·조사자의 id는 서로 겹치지 않는다.
+
+물건 안에 물건을 두는 관계(가방 속의 목걸이)는 없다. 가진 사람이나 장소에 두고 `keeper` 줄에 적는다. 길(`routes`)은 조건으로 **닫을 수만** 있다. 발견해야 열리는 길은 처음에는 적지 않고, 발견한 때 `coc_scene_extend`의 `routes`로 보탠다. 그것이 어떤 장소로 가는 하나뿐인 길이면 그 장소와 거기 둔 것도 그때 함께 보탠다(닿지 않는 장소는 등록이 거절된다). 시작부터 닿아야 하는 중요한 단서는 그런 곳에만 두지 않는다. 이미 적은 사건에는 조건을 보태지 못하므로, 나중에 뜻을 잃을 수 있는 사건의 `unless`는 처음부터 적는다. 밀린(`held`) 사건을 손으로 반영했다면 `coc_scene_resolve`의 `{cancel}`로 거두고 이유에 그렇게 적는다(기록에는 거둔 사건으로 남는다).
+
+## `when` (장소·인물·물건)
+
+`[{all?, none?, text?, keeper?}]`. `all`의 상태가 모두 서 있고 `none`의 상태가 하나도 없을 때만 그 줄이 읽힌다. `all`·`none` 중 하나는 있어야 하고, `text`(화면과 키퍼)나 `keeper`(키퍼만) 중 하나는 있어야 한다. 인물·물건의 `text`는 키퍼의 장면 보기에만 나온다. `coc_scene_view`에서는 지금 성립하는 줄이 `state`로 온다.
+
+## 단서의 `sources`
+
+`[{id, (at | npc | item 중 하나), how, skill?, difficulty?, minutes, unless?}]`
+
+- `skill`과 `difficulty`는 **함께 적거나 함께 뺀다**. 한쪽만 적으면 거절된다.
+- 이미 있는 단서에 길을 더하려면 플레이 중 `coc_scene_extend`의 `sources`를 쓴다. 중요한 단서에는 굴림 없는 길도 하나 두는 것이 안전하다.
+- 어떤 사람이 죽거나 구해지거나 물건이 없어지면 뜻을 잃는 길에는 `unless`를 단다.
+- 장소에 둔 물건은 숨겼든 아니든 `coc_scene_view`에 함께 온다. 숨은 것은 `keeper` 줄에 적고, 손에 넣을 수 있는지는 키퍼가 판단한다. 한 장소의 안과 밖처럼 서로 보이지 않아야 하면 장소를 나눈다.
+- `skill`은 영어 기능 이름(`Spot Hidden`, `Listen`, `Library Use`, `Psychology`, `Charm`, `Persuade`, `Fast Talk`, `Intimidate`, `Occult`, `Track` 등) 또는 특성치(`INT` 등). `difficulty`는 `regular`·`hard`·`extreme`. 둘 다 없으면 뻔한 단서.
+- `minutes`는 **빼면 거절된다**(0 이상의 정수). 그 길에 드는 시간의 안내이고, 시간은 키퍼가 선언으로 넣어야 흐른다.
+- `unless`의 상태가 서면 그 길은 사라진다.
+- `key:true`인 단서는 시작 때 닿는 길(장소, 또는 어딘가에 있는 인물·물건)이 서로 다른 둘 이상이거나, 닿는 길에 굴림이 없어야 한다. 장소·인물·물건이나 기능이 다르면 다른 길로 센다. 같은 물건에 기능만 둘인 것은 검사는 통과해도 좋은 둘째 길이 아니다.
+
+## `events`
+
+`{id, at, title, happens, requires?, unless?, where?, place?, effects}`
+
+- `at`은 시작 뒤 지난 분(1 이상). `title`·`happens`는 키퍼용.
+- `requires`의 상태가 모두 서고 `unless`의 상태가 없고 `where`가 모두 맞으면 일어난다. 아니면 회피로 기록된다.
+- `where`: `[{item, at} | {npc, at}]`. 그때 그 물건·인물이 그 자리에 있어야 한다. 키퍼가 옮긴 것을 사건이 되돌리지 않게 하려면 단다.
+- `place`: 장소 id 또는 목록. 그때 거기 있는 조사자가 목격한다.
+- 같은 분의 사건은 적은 순서로 일어난다.
+- `place`가 없는 사건은 화면 기록에도 `untold`에도 남지 않는다. `coc_scene_proceed`의 `events`에서(다른 명령이 시간을 보냈다면 `coc_scene_view`의 `past`에서: 제목·내용과 일어났는지가 있다) 확인하고, 알릴 것이 있으면 직접 `coc_scene_narrate`한다.
+
+## 효과 (`effects`, `coc_scene_resolve`도 같음)
+
+`{set: 상태}` · `{clear: 상태}` · `{npc, to: 장소|null}` · `{item, to: 장소|인물|조사자|null}` · `{place, now: 화면에 더해지는 글}`
+
+`coc_scene_resolve`에만: `{cancel: 사건id}`. 아직 오지 않은 사건(때가 되어 보류된 것 포함)을 거둔다. 사건의 효과에는 쓸 수 없다. 그 사건을 기다리던 조사자의 대기는 그 자리에서 끝나(`released`) 새 선언을 받는다.
+
+마무리 방향(`closing`) 없이 등록한 사건에는 `coc_scene_extend`의 `closing`으로 나중에 한 번 적을 수 있다. 이미 적힌 것은 고쳐 쓰지 않는다.
+
+`now`는 지나간 일의 기록으로 계속 남는다. "지금 어떻다"는 `when`에 쓴다.
+
+## `endings`
+
+`{id, title, keeper, all?, none?, after?}`. `all`·`none`은 상태, `after`는 시작 뒤 지난 분. 셋 중 하나는 있어야 한다. 조건이 맞으면 `coc_scene_view`의 `endings`에 나온다. 모든 진행을 덮을 필요는 없다. 맞는 것이 없으면 `coc_scene_end`에 `title`과 `why`를 주고 그때의 결말을 짓는다. 위협이 남아 있는데 좋은 결말의 조건이 벌써 서지 않는지는 살핀다(`after`나 상태를 더한다). 허용은 끝내라는 뜻이 아니다.
+
+## 길과 이동의 약속
+
+- `travel`은 **직접 이어진 길 하나**만 받는다. 먼 곳은 구간마다 선언한다. 다음 행동을 미리 예약할 수 없다.
+- 길은 닫힐 수만 있다. 어떤 일이 있어야 열리는 길은 그 일이 일어났을 때 `coc_scene_extend`로 보탠다.
+- 함께 가는 인물은 따라 움직이지 않는다. 떠날 때 `{npc, to:null}`, 닿을 때 그 장소로 `coc_scene_resolve`한다. 그사이의 시간은 조사자의 이동 시간으로 센다.
+- 누군가를 부축하는 것처럼 느려지는 사정은 길의 분에 반영되지 않는다. 그만큼의 행동(`act`)을 따로 선언한다.
+- 길 위의 조사자는 `coc_scene_view`의 `elsewhere`에서 `at:null`과 `setOutFrom`으로, 화면에서는 "길 위"로 나온다.
+- 전투에서 달아난 조사자는 하던 일이 끊기고 어느 장소에도 없다(`fleeing`). `coc_scene_escape{investigatorId, to, text, minutes?, reason?}`로 도착한 곳을 정해야 선언을 받고 시간이 흐른다. `to`는 달아난 자리(0분)거나 열린 길 하나로 이어진 곳(그 길의 분)이다. 길 위에서 달아났으면 그 길의 두 끝 중 하나이고 `minutes`와 `reason`을 준다. 분이 남으면 이동 중이 되어 `coc_scene_proceed`로 닿는다.
+
+## 플레이 중의 도구
+
+`coc_scene_view{place?, within?}` · `coc_scene_declare{investigatorId, activity: travel|search|talk|act|wait, text, to | minutes | until | untilEvent}` · `coc_scene_halt{investigatorId}` · `coc_scene_escape{investigatorId, to, text, minutes?, reason?}` · `coc_scene_carry{investigatorId, to?, carrierIds?, npcCarrierIds?, text, minutes?, reason?, resume?, turnBack?}` · `coc_scene_proceed{maxMinutes?}` · `coc_scene_resolve{why, effects}` · `coc_scene_reveal{clueId, investigatorId, sourceId?, checkId?}` · `coc_scene_share{clueId, from, to, means?}` · `coc_scene_narrate{text, entry?}` · `coc_scene_extend{why, add}` · `coc_scene_end{endingId | title+why, text, epilogues?}`. 전투 밖의 피해와 SAN 보상은 `coc_wound_damage{who, source, amount | severity | dice, armor?, armorApplies?}` · `coc_san_award{investigatorIds, dice, occasion}`. 모두 `requestId`를 받는다(`view` 제외). 대기 중인 굴림은 그 결과가 닿는 것(사건, 굴린 사람의 행동 끝, 같은 곳에서 끝나는 일) 앞에서만 `proceed`를 막고, SAN·치료·빈사·일시적 광기의 굴림은 모든 시간을 막는다(키퍼 지침 "흩어진 조사자와 대기 중인 굴림", 구현의 약속). `untold`에는 도착·끝난 일·중단·끊긴 일·목격·단서·전달·달아남·이송 시작·길에서 멈춤·옮겨 도착이 온다. `wait`의 `until`은 시작 뒤 지난 분이고 `untilEvent`는 사건 id다.
+
+`coc_scene_extend`의 `add`: `places`·`npcs`·`items`·`clues`는 **새 id**의 객체, `routes`·`flags`·`events`·`endings`는 목록. 더하는 사건의 `at`은 지금(시작 뒤 지난 분)보다 뒤여야 한다. 있는 장소·인물·물건에 줄을 보태려면 `when: {places|npcs|items: {있는id: [줄]}}`, 있는 단서에 길을 보태려면 `sources: {있는단서id: [길]}`. 마무리 방향이 없는 사건에는 `closing`(글)을 한 번 보탤 수 있다. 기존 글은 고치지 못한다.
+
+판정은 `coc_roll_request{requestId, rollId, investigatorId, skill 또는 characteristic, goal, stakes, difficulty?}`로 열고(특성치 출처는 `characteristic:"INT"`처럼) 플레이어가 카드에서 굴린 뒤 `coc_keeper_rolls`에서 `checkId`를 읽는다. 강행한 판정에는 `checkId`(처음 굴림)와 `pushedCheckId`(강행한 굴림)가 함께 오고, 단서의 `checkId`에는 `pushedCheckId`를 낸다. `coc_roll_narrate{requestId, rollId, text}`로 알린다. 판정은 조사자가 그곳에 닿은 뒤, 길 위가 아닐 때 굴려야 단서를 가져온다.
