@@ -4,7 +4,7 @@
  "book": {
   "bookId": "example_lamp",
   "revision": 1,
-  "title": "꺼진 등",
+  "title": "형식 예시 리메이크",
   "language": "ko",
   "work": {"originalTitle": "형식 예시", "medium": "창작", "year": 2026, "edition": "1", "scope": "등록 예시"},
   "rulesEra": "1920s",
@@ -13,7 +13,7 @@
  "investigatorIds": ["ada"],
  "scenario": {
   "scenarioId": "example_lamp",
-  "title": "꺼진 등",
+  "title": "형식 예시 리메이크",
   "premise": "해 질 무렵, 부두의 등이 켜지지 않았다.",
   "truth": "등지기는 창고에서 발을 다쳐 움직이지 못한다. 창고에는 놀란 개가 있다.",
   "startPlace": "pl_pier",
