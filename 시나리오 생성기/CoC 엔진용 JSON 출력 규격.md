@@ -11,8 +11,8 @@
 | **등록** | 엔진이 그대로 받아 게임의 상태가 된다 (`scenario`) |
 | **명령** | 가져오기가 기존 도구의 입력으로 올린다 (`figures`, `spells`, `tomes`) |
 | **검사** | 가져오기가 확인하고 기록으로 남기는 머리 정보 |
-| **엔진 운영** | 가져온 뒤 엔진이 직접 쓴다: `extensions`의 `looks`(그림 의뢰에 실림), `handouts`·`images`(조건이 되면 화면에 공개), `npcProfiles`(인계), `combatProfiles`(수치에 합침), `prologue`, `replacementMotive` |
-| **키퍼 운영** | 엔진은 형식만 확인해 키퍼 자료로 보관한다. 때를 판단해 도구를 내는 것은 키퍼다: `sanity`, `hazards`, `rewards`, `lockedRoutes`, `laterAdditions` |
+| **엔진 운영** | 가져온 뒤 엔진이 직접 쓴다: `extensions`의 `looks`(그림 의뢰에 실림), `handouts`·`images`(조건이 되면 화면에 공개), `npcProfiles`(인계), `combatProfiles`(수치에 합침), `prologue`, `replacementMotive`, `roles`(조사자의 자리와 대안), `rewards`(맺을 때 한 번 정산) |
+| **키퍼 운영** | 엔진은 형식만 확인해 키퍼 자료로 보관한다. 때를 판단해 도구를 내는 것은 키퍼다: `sanity`, `hazards`, `lockedRoutes`, `laterAdditions` |
 
 ## 1. 파일의 최상위
 
@@ -20,7 +20,7 @@
 |---|---|---|---|
 | `format` | 필수 | 검사 | `"coc-scenario-package"` |
 | `formatVersion` | 필수 | 검사 | `"1.0-draft"` |
-| `book` | 필수 | 검사 | `{bookId, revision, title, language, work:{originalTitle, medium, year, edition, scope}, rulesEra, setting?, settingNote?}` |
+| `book` | 필수 | 검사 | `{bookId, revision, title, language, work:{originalTitle, medium, year, edition, scope, episode?}, rulesEra, setting?, settingNote?}` |
 | `investigatorIds` | 필수 | 검사 | 의뢰 자료의 조사자 id를 빠짐없이, 더하지 않고 그대로. 다르면 거절한다 |
 | `scenario` | 필수 | 등록 | 2장. **여기에는 이 규격에 적힌 필드 말고는 넣지 않는다** (모르는 필드가 하나라도 있으면 거절) |
 | `figures` | 선택 | 명령 | 3장. 싸우거나 수치가 필요한 인물·동물 |
@@ -265,9 +265,9 @@
 
 `severity`는 `minor`, `moderate`, `severe`, `deadly`, `terminal`, `splat`. `damage`는 셋 중 정확히 하나.
 
-### `rewards` → `coc_san_award`
+### `rewards` → `coc_scene_end`에서 한 번 정산
 
-`{occasion, dice, when:{all?, none?}, endings?, keeper}`. `dice`는 `"1D6"`, `"1D4+1"` 꼴. SAN이 아닌 보상(물건·돈·관계)은 `keeper`에 적고 `dice`를 뺀다.
+`{occasion, dice, when:{all?, none?}, endings?, keeper}`. `dice`는 `"1D6"`, `"1D4+1"` 꼴. SAN이 아닌 보상(물건·돈·관계)은 `keeper`에 적고 `dice`를 뺀다. 사건이 맺힐 때(`coc_scene_end`) 엔진이 그때의 상태로 `when`과 `endings`를 대조해 한 번 정산한다. `occasion`은 공유 화면에 보이고 `keeper`는 보이지 않는다.
 
 ### `lockedRoutes`
 
@@ -278,6 +278,10 @@
 `[{id, when, why, add:{places?, routes?, npcs?, items?, clues?, flags?}}]`
 
 숨은 장소처럼 처음에는 닿는 길이 없는 것을 둔다. `add`의 모양은 `scenario`와 같고, 같은 조건 검사를 받는다. 시각이 정해진 `events`는 넣지 않는다(보탤 때 이미 지난 시각이면 거절된다).
+
+### `roles`
+
+선택. `{조사자id: {public?, needs?, alternatives?, keeper?}}`. 키는 `investigatorIds`의 id다. `public`(300자 이하, 공개)은 이 이야기에서 그 조사자의 자리, `needs`는 `{occupations?:[직업 이름], skills?:{기능: 최저값}}`, `alternatives`는 `needs`가 있을 때 1~6개의 `{occupations?, skills?, note?}`, `keeper`는 키퍼만. 각 조사자는 자기 자리의 `needs`나 대안 하나에 맞아야 한다(아니면 `ROLE_UNFILLED`). 의뢰서의 시트를 보고 쓴다. 누가 할지 모르는 준비된 사건 파일의 같은 필드는 엔진 문서 SCENARIO_FIELDS.md "역할과 대안".
 
 ### `prologue`
 
@@ -351,7 +355,7 @@
 
 ## 9. 이미지 포함 시나리오 ZIP 납품과 카드 연결 계약
 
-집필 프로젝트는 책의 최종 개정에서 PDF와 개별 이미지, 엔진 등록 자료를 같은 ZIP으로 납품한다. 이 절은 집필 출력과 구현 예정인 카드의 연결 계약이다. 현재 카드의 가져오기는 `scenario-package.json` 본문을 받으며, 실제 그림은 기존 `image.attach`로 하나씩 붙일 수 있다. 카드에 ZIP 가져오기가 들어가기 전에는 실게임 시험을 위해 ZIP에서 엔진용 JSON을 꺼내 기존 경로를 사용한다.
+집필 프로젝트는 책의 최종 개정에서 PDF와 개별 이미지, 엔진 등록 자료를 같은 ZIP으로 납품한다. 이 절은 집필 출력과 준비 카드의 연결 계약이다. 준비 카드의 시나리오 접수(`trpg_v2_scenario_zip`)는 `scenario-package.zip`을 나눠 받아 파일·참조·공개 범위를 모두 검사하고, 통과한 때에만 JSON 등록과 그림 연결을 한 번에 반영한다. 하나라도 틀리면 아무것도 등록하지 않고 시트·선택은 그대로 둔 채 오류 목록과 수정 요청을 돌려준다. `scenario-preview.zip`은 원고 검수용으로만 열고 판을 등록하지 않는다. 기존 경로도 그대로 쓴다: 엔진용 JSON 본문만 접수(`coc_package_import`)하고, 그림은 그 뒤 `img_` ID에 하나씩 붙인다(키퍼 `coc_image_attach`, 플레이 중 추가 그림 포함).
 
 | ZIP 안의 항목 | 용도 |
 | --- | --- |

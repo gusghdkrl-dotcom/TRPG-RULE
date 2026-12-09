@@ -2,7 +2,9 @@
 
 우리 구현의 저장 형식이다. 책의 형식이 아니다. 만드는 기준은 [SCENARIO_CRITERIA.md](SCENARIO_CRITERIA.md). 적지 않은 이름의 필드는 거절한다.
 
-호출: `coc_scene_register{requestId, scenario, investigatorIds}`. 조사자 id는 `coc_roll_view`의 `investigators`에 있다. **만들기 전에 조사자마다 `coc_keeper_sheet{investigatorId}`로 직업·특성치·기능치·Credit Rating·배경을 읽는다. 여기의 `skills`는 값이 정해진 것만이다. 없는 기능(예: `Fighting (Brawl)`, Demolitions)은 대개 기본치로 굴릴 수 있다. Appraise처럼 시트에 값이 비어 있는 기능은 굴림이 `unresolved_base`로 거절되며 이 도구에는 값을 정하는 길이 없으므로, 단서의 길로 삼지 않는다.** 누가 무엇을 잘하는지 모르고 단서에 판정을 걸지 않는다.
+**준비된 시나리오(`scenarios/<id>.json`)는 손으로 등록하지 않는다.** 메인 화면의 준비된 시작(`trpg_v2_games_prepared`)이나 키퍼의 `coc_prep_prepared{title, id, scenario}`가 파일을 판에 함께 저장하고, 자리마다 시트가 확정되면 엔진이 아래 `roles`로 시트에 묶어 공동 프롤로그와 함께 등록한다(전부 아니면 전무). 묶지 못하면 이유가 `coc_prep_view`의 `preparedBlocked`에, 제목만 남은 예전 저장은 `preparedStored:false`로 나오고, 키퍼는 `coc_prep_begin{scenario?}`로 연다. 그때 `coc_scene_register`를 부르면 거절된다.
+
+호출(키퍼가 직접 쓴 사건): `coc_scene_register{requestId, scenario, investigatorIds, prologue?}`. 직접 쓴 사건에 `prologue {lines, firstGoal}`를 주면: lines는 공개 문단 2~8개(각 600자 이하)이고 만들어진 조사자 모두의 이름이 들어가야 하며, 관계와 함께 온 이유를 쓴다. firstGoal은 공동 목표 한 줄(300자 이하). 준비된 사건 파일의 `prologue`는 선택이다(아래 표). 개인 사연은 넣지 않는다. 있으면 오프닝(premise) → 프롤로그 → 본편 순서로 열린다. 사건 파일의 motives가 `ada`/`ben`처럼 만들어진 id와 다르면 순서대로 이어 준다. 조사자 id는 `coc_roll_view`의 `investigators`에 있다. **만들기 전에 조사자마다 `coc_keeper_sheet{investigatorId}`로 직업·특성치·기능치·Credit Rating·배경을 읽는다. 여기의 `skills`는 값이 정해진 것만이다. 없는 기능(예: `Fighting (Brawl)`, Demolitions)은 대개 기본치로 굴릴 수 있다. Appraise처럼 시트에 값이 비어 있는 기능은 굴림이 `unresolved_base`로 거절되며 이 도구에는 값을 정하는 길이 없으므로, 단서의 길로 삼지 않는다.** 누가 무엇을 잘하는지 모르고 단서에 판정을 걸지 않는다.
 
 `unless`·`requires`·`all`·`none`·`flags`는 어디에 있든 **상태 이름의 목록**이다(하나여도 `["이름"]`). `events`·`routes`·`effects`·`endings`·`sources`·`knows`도 목록이다. id는 비어 있지 않은 글이면 된다(영문과 밑줄을 권한다).
 
@@ -28,6 +30,23 @@
 | `events` | 시한 사건의 목록 |
 | `closing` | 글(선택). 키퍼만. 언제 맺을 수 있고 해결·실패·철수·방치 뒤에 무엇이 남는지. 만드는 기준에서는 적는다 |
 | `endings` | 목록(선택). 비거나 하나여도 된다 |
+| `roles` | 준비된 사건만(선택). `{쓴id: {public?, needs?, alternatives?, keeper?}}`. 아래 "역할과 대안" |
+| `prologue` | 준비된 사건 파일만(선택). `{lines?, firstGoal?}` 틀. 글 안의 `{쓴id}`는 그 자리를 맡은 조사자 이름으로 바뀐다(`roles`가 없으면 `motives`를 받은 조사자). 이름이 다 들어가면 그대로 쓰고, 아니면 엔진이 그 글에 이름·각자의 `motives`·시트끼리의 관계(`Significant People`에 다른 조사자 이름이 든 항목)를 붙인다. `firstGoal`이 없으면 목표 줄은 없다. 엔진은 관계·목표를 지어내지 않는다. 꼴이 틀리면 메인 화면에서 고를 때 거절된다 |
+
+## 역할과 대안 (`roles`, 준비된 사건)
+
+준비된 사건은 누가 할지 모른 채 쓴다. 파일은 조사자를 `ada`·`ben` 같은 **쓴 id**로 적는다(`motives`의 키, `items[].at`, 사건 `where`의 `{item, at}`, 효과 `{item, to}`). 등록할 때 쓴 id마다 실제 조사자 한 명이 묶이고 그 사람에게 이유(`motives`)와 처음 지닌 물건이 넘어간다. 원작의 고정 사실·시대·무대(장소, 인물, 단서, 사건, 결말, `truth`)는 그대로다.
+
+| 필드 | 값 |
+|---|---|
+| `public` | 300자 이하. 화면에 그 조사자 이름과 함께 나오는 이 이야기 속 자리(예: "마시의 기사를 쓰던 사람") |
+| `needs` | `{occupations?, skills?}`. `occupations`는 시트의 직업 이름 목록(예: `["Doctor of Medicine"]`), `skills`는 `{기능 또는 특성치: 최저값}`(1~99). 둘 다 적으면 둘 다 맞아야 한다 |
+| `alternatives` | `needs`가 있을 때만. 1~6개 `[{occupations?, skills?, note?}]`. 아무도 `needs`에 맞지 않으면 이 중 하나에 맞는 사람이 맡는다. `note`는 그때 키퍼가 읽을 운영 방법 |
+| `keeper` | 300자 이하. 키퍼만 |
+
+묶는 순서: 쓴 id와 같은 id의 조사자는 그 자리를 그대로 맡는다. 나머지는 `needs`가 있는 자리를 모두 채우는 배정 가운데 `needs`에 맞는 사람(3) > 대안에 맞는 사람(2) > 요구 없는 자리(1)의 합이 가장 큰 것, 같으면 자리 순서다. `needs`가 있는 자리를 누구도(대안으로도) 못 채우면 등록되지 않고 이유가 남는다. 조사자가 쓴 자리보다 적으면 요구 없는 자리가 비고 그 자리의 물건은 `startPlace`에 놓인다. 많으면 남는 사람은 쓴 이유를 차례로 받고 물건은 받지 않는다. 묶인 결과는 키퍼의 `coc_scene_view`의 `roles`(누가 무엇으로 맡았는지, 대안의 `note`)에, `public`은 공용 화면의 `roles`에 나온다. 쓴 id는 화면에 나오지 않는다.
+
+가져오는 책(패키지)에서는 같은 기록을 `extensions.roles`에 **패키지의 `investigatorIds`로** 적는다. 각 조사자는 자기 자리의 `needs`나 대안 하나에 맞아야 한다(`ROLE_UNFILLED`).
 
 `items`·`flags`·`events`·`routes`·`npcs`는 비어도 되고 생략할 수 있다. `clues`는 비어도 `{}`로 적는다. `closing`·`endings`도 생략할 수 있다. 나머지는 필수다.
 

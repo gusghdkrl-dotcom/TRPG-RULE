@@ -2,7 +2,25 @@
 
 이 컴퓨터에서만 연다. 원격 배포는 하지 않았다.
 
-## 1. 서버
+## 0. 플레이 테이블 (실제 플레이)
+
+실제 한 판은 `v2/coc-play`의 플레이 테이블에서 한다. 저장소 루트에서:
+
+```powershell
+npm run start:table
+```
+
+- `node v2/coc-play/run-coc-table.mjs [포트]`와 같다. 포트 기본 8796, 127.0.0.1에서만 듣는다. MCP 주소는 `http://127.0.0.1:8796/mcp`.
+- 저장 폴더는 `COC_PLAY_DIR`(기본 `v2/coc-play/saves`). 폴더 안에 `.gitignore`가 생겨 저장본은 저장소에 들어가지 않는다.
+- 저장 방식은 `COC_PLAY_STORAGE`: `json`(기본, `campaign.json`·`table.json`·`archive/<id>/`) 또는 `sqlite`(같은 폴더의 `game.sqlite`; 처음 켤 때 있던 JSON을 한 번 읽어 넣고 원본은 남긴다). 어느 쪽이든 보관함의 판 수 제한은 없다. SQLite 방식의 백업·검사·비교·복원은 `node v2/coc-play/scripts/sqlite-tools.mjs backup|check|compare|restore`(복원은 탁자를 멈춘 뒤). JSON 방식은 탁자를 멈추고 저장 폴더를 통째로 복사한다.
+- 공유 소리 폴더는 `COC_PLAY_MEDIA`(기본: 저장 폴더 옆의 `media`).
+- 새 판은 `spendLuck`·`recoverLuck`·`survivalLuck`·`houseCreation`을 켜고 시작한다(`v2/coc-play/coc/serve.mjs`). 저장된 판은 자기 설정을 지킨다.
+- 메인 화면의 새로하기·이어하기·준비된 시나리오, 보관과 이어하기의 규칙은 [START_FLOW.md](START_FLOW.md)와 [PLAY_RULEBOOK_DRAFT.md](PLAY_RULEBOOK_DRAFT.md) §6.
+- 바깥(터널) 연결은 `COC_PLAY_REMOTE_KEY`·`COC_PLAY_PUBLIC_URL`이며, 쓰기 전에 `v2/coc-play/coc/PLAN.md`를 읽는다.
+
+아래 1–3은 코어만 켜는 시험대(`/try`)다. 시험대는 엔진이 주사위를 굴리고 행동마다 단추가 있는 예전 화면이라, 실물 주사위와 자유 선언으로 하는 실제 플레이와 다르다.
+
+## 1. 서버 (코어 시험대)
 
 `v2/coc-core`에서 PowerShell로:
 
@@ -11,7 +29,7 @@ $env:COC_CORE_STATE="$HOME\coc-campaign.json"; node server/main.mjs
 ```
 
 - `COC_CORE_STATE`를 빼면 저장되지 않는다. 같은 파일로 다시 켜면 이어 한다.
-- **새 캠페인**은 `startingSkillCap`(70)·`spendLuck`·`recoverLuck`·`houseCreation`([화면에서 만드는 조사자](HOUSE_CREATION.md))을 켜고 시작한다. `COC_CORE_OPTIONS`는 이 목록을 통째로 바꾼다(`pure`는 없음, 독 상세는 `detailedPoisons`, 전문 기능 전이(p.78–79)는 `transferSpecialisations`를 더한다). 저장본은 자기 설정을 지킨다.
+- **새 캠페인**은 `spendLuck`·`recoverLuck`·`houseCreation`([화면에서 만드는 조사자](HOUSE_CREATION.md))을 켜고 시작한다. 시작 기능 상한은 없다. `COC_CORE_OPTIONS`는 이 목록을 통째로 바꾼다(`pure`는 없음, 독 상세는 `detailedPoisons`, 전문 기능 전이(p.78–79)는 `transferSpecialisations`, p.48의 선택 규칙 상한은 `startingSkillCap`을 더하며 값은 `COC_CORE_SKILL_CAP`, 기본 70). 저장본은 자기 설정을 지킨다.
 - 포트는 8787(`COC_CORE_PORT`로 바꾼다). 127.0.0.1에서만 듣는다.
 - `--demo`는 시험용 조사자 둘을 만든다. 실제 플레이에는 붙이지 않는다.
 
@@ -34,11 +52,11 @@ $env:COC_CORE_STATE="$HOME\coc-campaign.json"; node server/main.mjs
 1. [PROJECT_INSTRUCTIONS.md](PROJECT_INSTRUCTIONS.md) — 상시 지침
 2. [KEEPER_GUIDE_DRAFT.md](KEEPER_GUIDE_DRAFT.md) — 도구와 절차
 3. [PLAY_RULEBOOK_DRAFT.md](PLAY_RULEBOOK_DRAFT.md) — 플레이어에게도 보이는 규칙
-4. 사건을 새로 만들면 [SCENARIO_CRITERIA.md](SCENARIO_CRITERIA.md)와 [SCENARIO_FIELDS.md](SCENARIO_FIELDS.md), 준비된 것을 쓰면 `scenarios/`의 파일 (조사자 id가 `ada`, `ben`인 사건이다)
+4. 사건을 새로 만들면 [SCENARIO_CRITERIA.md](SCENARIO_CRITERIA.md)와 [SCENARIO_FIELDS.md](SCENARIO_FIELDS.md), 준비된 것을 쓰면 `scenarios/`의 파일 (파일 안의 쓴 id `ada`·`ben`은 확정된 실제 시트에 엔진이 묶는다: [SCENARIO_FIELDS.md](SCENARIO_FIELDS.md) "역할과 대안")
 
 서버가 보내는 안내문은 길어서 호스트가 줄일 수 있다. 위 문서가 기준이다.
 
-카드의 단추에 해당하는 도구(`coc_roll_submit`, `coc_combat_turn` 같은 것)는 플레이어의 것이다. 호스트가 키퍼에게서 가려 주지 않을 수 있으므로, 키퍼는 부르지 않는다.
+카드의 단추에 해당하는 도구(`coc_roll_submit` 같은 것)는 플레이어의 것이다. 호스트가 키퍼에게서 가려 주지 않을 수 있으므로, 키퍼는 부르지 않는다. 예외로 플레이 테이블의 전투·추격은 단추가 없어, 플레이어가 꼬리표(`[대응: …]`·`[차례: …]`)를 붙인 자유 선언을 보내면 키퍼가 그대로 `coc_combat_respond`·`coc_combat_turn`·`coc_chase_speed`·`coc_chase_turn`을 낸다(운영서 "전투의 자유 행동"). 이 넷은 키퍼 도구다(카드 전용 표시가 없다). 그 조사자의 굴림이 필요하면 엔진은 굴리지 않고 판정 카드를 열며, 플레이어가 `coc_roll_submit`(플레이 카드에서는 판정 칸)으로 실물 주사위의 최종 눈을 넣는다.
 
 **호스트별 연결 조건.** 아래에서 확인한 것은 서버 쪽뿐이다.
 
@@ -49,38 +67,38 @@ $env:COC_CORE_STATE="$HOME\coc-campaign.json"; node server/main.mjs
 
 첫 판은 Claude Code를 키퍼로, `/try`를 함께 보는 화면으로 여는 구성이 지금 확인된 범위에 가장 가깝다.
 
-**첫 판에 쓸 준비된 사건.** `scenarios/salt-cove-tide.json`(솔트 코브의 밤배)은 빈 저장본에서 결말·보상·성장까지 도구 호출로 이어 보았다. 조사자 id를 `ada`, `ben`으로 열어 만든다. 다른 두 사건 파일에는 맺음의 보상 안내(`closing`)가 아직 없다.
+**첫 판에 쓸 준비된 사건.** `scenarios/salt-cove-tide.json`(솔트 코브의 밤배)은 빈 저장본에서 결말·보상·성장까지 도구 호출로 이어 보았다. 메인 화면의 준비된 시작으로 고르면 조사자 id·이름은 자유이고, 마지막 시트가 확정될 때 엔진이 파일의 `ada`·`ben`을 그 시트에 묶어 열어 준다(`roles`가 없는 파일은 자리 순서). 키퍼가 `coc_scene_register`로 다시 등록하지 않는다. 다른 두 사건 파일에는 맺음의 보상 안내(`closing`)가 아직 없다.
 
 ## 4. 한 판의 순서
 
-시작 경로는 두 가지다. 준비된 사건(`scenarios/`)은 조사자를 만든 뒤 `coc_scene_register`로 바로 연다. 원작을 각색한 판은 아래 표의 순서이며, 지금 어디에서 하는지는 이렇다.
+시작 경로는 두 가지다. 준비된 사건(`scenarios/`)은 메인 화면에서 고르면 파일이 판에 함께 저장되고, 조사자가 모두 확정되면 엔진이 시트에 묶어 등록해 오프닝을 연다(키퍼는 등록하지 않는다. 막히면 `coc_prep_begin`, START_FLOW A6). 원작을 각색한 판은 아래 표의 순서이며, 지금 어디에서 하는지는 이렇다.
 
 | 단계 | 하는 곳 |
 |---|---|
-| 인원·성별, 원작 추천과 선택, 그림 넣기 | 준비 화면(`v2/coc-play`의 카드). 추천 후보는 키퍼가 `coc_work_propose`로 올림 |
-| 집필 의뢰 전달, 시나리오 파일 올리기 | 채팅(키퍼 도구). 전용 화면 없음 |
+| 메인 화면(새로하기·이어하기·준비된 시나리오), 인원·성별, 원작 추천과 선택 | 준비 화면(`v2/coc-play`의 카드). 추천 후보는 키퍼가 `coc_work_propose`로 올림 |
 | 조사자 생성 | 카드 |
-| 오프닝 → 프롤로그 → 본편 | 플레이 화면(`v2/coc-play`)의 카드. 넘기기 전에는 선언·판정·시간 진행·사건 상태 변경을 받지 않음. 그 화면이 없는 `/try`에서는 키퍼가 읽어 주고 `coc_scene_begin` |
+| 의뢰서 받기, 시나리오 ZIP 올리기 | 준비 화면(아래 「완성 시나리오 ZIP」). 키퍼는 `coc_commission`·`coc_package_import`를 부르지 않는다. 그림 단계는 없다 |
+| 오프닝 → 공동 프롤로그 → 본편 | 플레이 화면(`v2/coc-play`)의 카드. 넘기기 전에는 선언·판정·시간 진행·사건 상태 변경을 받지 않음. 그림이 없어도 막히지 않는다. 그 화면이 없는 `/try`에서는 키퍼가 읽어 주고 `coc_scene_begin` |
 
 올린 파일에서 엔진이 운영하는 것은 핸드아웃·이미지 공개, 외형 참고, 교체 후보, 고유 공격, 프롤로그, 교체 동기다. **SAN 노출·위험·보상·닫힌 길·나중에 보태는 것은 키퍼가 `coc_package_view`를 읽고 때에 맞춰 도구를 낸다.**
 
 
 | 순서 | 키퍼 | 플레이어 (화면) |
 |---|---|---|
-| 시작(준비된 사건 파일을 쓸 때) | 인원·성별(`coc_prep_seats`) 뒤 `coc_prep_prepared`(제목만). 장르 추첨·후보작·원작 선택 없이 조사자 생성으로 간다 | 준비 화면 |
-| 시작 | 인원·성별(`coc_prep_seats`, 엔진이 장르 추첨표 d100으로 장르를 뽑음), 뽑힌 장르 안의 원작 추천 6편(`coc_work_propose`, 메이저 3·중간 2·마이너 1, `coc_cleared`의 판본 제외) → `coc_work_choose`, `coc_setting_set` | 준비 화면에서 누름(`/try`만 있으면 채팅) |
+| 시작(준비된 사건 파일을 쓸 때) | 메인 화면의 준비된 시작이면 화면이 인원과 파일을 저장하므로 키퍼는 `coc_creation_open`부터. 채팅으로만 정했으면 `coc_prep_seats` 뒤 `coc_prep_prepared{title, id, scenario}` 한 번(제목만 주면 `preparedStored:false`). 장르 추첨·후보작·원작 선택 없이 조사자 생성으로 간다 | 준비 화면 |
+| 시작 | 인원·성별(`coc_prep_seats`; 플레이어가 장르를 고르면 `genre`로 받고, 아니면 엔진이 장르 추첨표 d100으로 뽑는다. 96–100 일반 장르는 두 번째 d100으로 세부 장르까지), 그 장르(일반 장르면 세부 장르) 안의 원작 추천 6편(`coc_work_propose`, 메이저 3·중간 2·마이너 1, `coc_cleared`의 판본 제외) → `coc_work_choose`, `coc_setting_set` | 준비 화면에서 누름(`/try`만 있으면 채팅) |
 | 조사자 | `coc_creation_open` | 나이, 굴림, 시트, 확정 |
-| 집필 | 준비 화면이 의뢰서를 내준다 → 플레이어가 시나리오 JSON을 넣고 "완료"(가져오기) → 그림 `coc_image_attach` (화면이 없으면 `coc_commission` → `coc_package_import`) | 의뢰서 받기, JSON 넣기, 완료, 그림 뽑기 |
-| 사건 | `coc_keeper_sheet`를 읽고 `coc_scene_register` | — |
-| 진행 | `coc_scene_view`, `coc_scene_declare`, `coc_scene_proceed`, 판정 열기 | 말로 선언, 굴림 |
-| 위협 | `coc_san_request`, `coc_combat_start`, `coc_chase_open`, `coc_keeper_roll` | 굴림과 대응 |
+| 집필 | 준비 화면이 의뢰서를 내준다 → 플레이어가 `scenario-package.zip`을 넣고 "완료"(검사와 등록을 한 번에). 예전 JSON은 "예전 방식으로 넣기". 그림은 기다리지 않고 본편에서 스틸컷으로 `coc_image_attach` (화면이 없으면 `coc_commission` → `coc_package_import`) | 의뢰서 받기, ZIP 넣기, 완료 |
+| 사건 | 각색한 판은 화면의 시나리오 완료. 키퍼가 직접 쓴 사건은 `coc_keeper_sheet`를 읽고 `coc_scene_register`. 준비된 사건은 엔진이 시트에 묶어 공동 프롤로그(`prologue {lines, firstGoal}`: 조사자 이름과 각자의 이유)와 함께 등록한다(`coc_prep_begin`은 막혔을 때만; START_FLOW A6) | — |
+| 진행 | `coc_scene_view`, `coc_scene_declare`, `coc_scene_proceed`, 판정 열기 | 자유 선언, 판정 카드에 실물 눈 입력 |
+| 위협 | `coc_san_request`, `coc_combat_start`, `coc_chase_open`, `coc_keeper_roll` | 자유 선언으로 행동·대응, 판정 카드 |
 | 교체 | `coc_scene_view`의 `replace`를 보고 `coc_scene_replace` | 새 조사자 또는 인계 인물 선택 |
-| 맺기 | `coc_scene_end`, `coc_san_award`, `coc_growth_open`, 원하면 `coc_film_record` | 성장 굴림 |
-| 이어 하기 | 같은 저장 파일로 켜고 다음 사건을 `coc_scene_register` | — |
+| 맺기 | `coc_scene_end`(결말과 `epilogues`), 시나리오에 적힌 보상만 한 번(`coc_san_award` 등), 원하면 `coc_film_record`. 결말 뒤에 성장 단계를 따로 열지 않는다(`coc_growth_open`은 캠페인의 장 사이에 키퍼가 정할 때) | 결말·후일담 읽기 |
+| 이어 하기 | 플레이 테이블은 메인 화면의 이어하기(보관함, 판 수 제한 없음). 시험대는 같은 `COC_CORE_STATE` 파일로 켠다. 다음 사건은 `coc_scene_register` | 이어하기 |
 
 **사건의 짐승과 적.** 룰북의 괴물은 `coc_monster_spawn`, 그 밖의 인물은 `coc_npc_create`다. 곰의 앞발처럼 고유한 공격이 있으면 `attacks`(`{id, name, skill, damage, db, impales, perRound?, onHit?}`), 타고난 장갑은 `armor`, 추격에 낼 속도는 `mov`로 함께 준다. 적은 공격은 맨몸 공격을 대신하고 전투에서는 `인물id.공격id`로 부른다.
 
-**원작을 각색한 판.** 작품이 정해지면 `coc_setting_set`으로 무대의 이름(`label`), 수치 기준(`base`: 과거 `1920s`, 현대·미래 `modern`), 로어·돈의 단위·바꿔 부를 이름(`names`), 그 무대에 없는 것과 대신하는 것(`replace`, `goods`: 자동차 → 승마, 총 → 활·석궁)을 먼저 정한다. 규칙과 수치는 바뀌지 않는다. 조사자 생성 화면은 그 무대의 상점·지급품·기능·이름·돈 단위로, 플레이 화면은 돈·직업·기능 이름을 그 무대로 그린다. 밖에서 집필한 시나리오 파일(`docs/authoring`)은 조사자를 확정한 뒤 `coc_package_import`로 올린다. 형식이 틀리면 아무것도 올라가지 않고 오류가 한 번에 모두 돌아온다. 핸드아웃·이미지·교체 후보·고유 공격·프롤로그는 엔진이 운영하고, SAN 노출·위험·보상·닫힌 길·나중에 보태는 것은 `coc_package_view`로 읽고 키퍼가 운영한다.
+**원작을 각색한 판.** 작품이 정해지면 `coc_setting_set`으로 무대의 이름(`label`), 수치 기준(`base`: 과거 `1920s`, 현대·미래 `modern`), 로어·돈의 단위·바꿔 부를 이름(`names`), 그 무대에 없는 것과 대신하는 것(`replace`, `goods`: 자동차 → 승마, 총 → 활·석궁)을 먼저 정한다. 규칙과 수치는 바뀌지 않는다. 조사자 생성 화면은 그 무대의 상점·지급품·기능·이름·돈 단위로, 플레이 화면은 돈·직업·기능 이름을 그 무대로 그린다. 밖에서 집필한 시나리오 파일(`docs/authoring`)은 조사자를 확정한 뒤 `coc_package_import`로 올린다. 같은 책의 키퍼용 원고(`.md`, 머리에 `bookId`·`revision`)는 `manuscript:{name,text}`로 함께 올리면 같은 판에 저장되고 키퍼가 `coc_manuscript_read`로 조각씩 읽는다. 형식이 틀리면 아무것도 올라가지 않고 오류가 한 번에 모두 돌아온다. 핸드아웃·이미지·교체 후보·고유 공격·프롤로그는 엔진이 운영하고, SAN 노출·위험·보상·닫힌 길·나중에 보태는 것은 `coc_package_view`로 읽고 키퍼가 운영한다.
 
 ## 확인한 것과 하지 않은 것
 
@@ -89,3 +107,7 @@ $env:COC_CORE_STATE="$HOME\coc-campaign.json"; node server/main.mjs
 - 위협이 발동하는 장면(SAN → 근접전 → 도주 → 응급처치 → 다음 사건 → 맺음)을 `/try` 화면에서 눌렀고, 대응을 기다리는 중에 서버를 껐다 켜 저장 파일이 그대로인 것을 확인했다.
 - Claude Code 2.1.335를 임시 연결 파일(`--mcp-config`)로 이 서버에 붙여 접속과 도구 목록을 확인했다: 키퍼에게 144개가 보였고 카드 전용 13개는 가려졌다. 다른 판이나 호스트도 가리는지는 모른다.
 - **로그인하지 않은 실행이라 Claude가 도구를 실제로 부르는 데까지는 가지 못했다. Claude 앱의 대화는 연결해 보지 않았고, 사람의 플레이도 아직이다.**
+
+## 완성 시나리오 ZIP (scenario-package.zip)
+
+원작 계약은 ZIP 하나를 한 번 고르는 것이다(시나리오 생성기 「CoC 엔진용 JSON 출력 규격」 §9). 카드의 `trpg_v2_scenario_zip`(1 MiB 조각, 한 번에 한 파일)이 받고, 마지막 조각에서 코어의 `inspectScenarioZip`이 전부 검사한다: `asset-manifest.json`의 판본·개정(`book.title/edition/revision`), 이미지 ID가 책의 이미지와 맞는지(`IMAGE_UNKNOWN`·`IMAGE_FILE_MISSING`·`ASSET_UNLISTED`), 경로(URL·절대경로·..·스크립트·암호화 거부), 그림 형식·크기, 키퍼 전용 그림이 공개 조건에 걸리지 않았는지(`KEEPER_REVEALABLE`), 확정된 조사자(`package.import`의 `INVESTIGATOR`). 통과하면 `package.import`가 책과 그림 참조를 한 트랜잭션으로 등록하고, 그림 파일은 판 폴더의 `scenario-assets/`(공개, `/scenario-asset/<해시>.<png|jpg|webp>`로만 서비스)와 `scenario-keeper/`(서비스하지 않음)에 내용 이름으로 둔다. 등록이 거절되면 이번에 새로 둔 파일만 지운다. 플레이 화면에는 이미 공개된 그림(장면 배경·NPC 얼굴·핸드아웃·지도)만 주소로 나간다. 백업·복원은 이 두 폴더를 함께 담는다(`scripts/sqlite-tools.mjs`).
