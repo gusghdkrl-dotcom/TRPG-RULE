@@ -12,7 +12,7 @@ npm run start:table
 
 - `node v2/coc-play/run-coc-table.mjs [포트]`와 같다. 포트 기본 8796, 127.0.0.1에서만 듣는다. MCP 주소는 `http://127.0.0.1:8796/mcp`.
 - 저장 폴더는 `COC_PLAY_DIR`(기본 `v2/coc-play/saves`). 폴더 안에 `.gitignore`가 생겨 저장본은 저장소에 들어가지 않는다.
-- 저장 방식은 `COC_PLAY_STORAGE`: `json`(기본, `campaign.json`·`table.json`·`archive/<id>/`) 또는 `sqlite`(같은 폴더의 `game.sqlite`; 처음 켤 때 있던 JSON을 한 번 읽어 넣고 원본은 남긴다). 어느 쪽이든 보관함의 판 수 제한은 없다. SQLite 방식의 백업·검사·비교·복원은 `node v2/coc-play/scripts/sqlite-tools.mjs backup|check|compare|restore`(복원은 탁자를 멈춘 뒤). JSON 방식은 탁자를 멈추고 저장 폴더를 통째로 복사한다.
+- 저장 방식은 `COC_PLAY_STORAGE`: `json`(기본, `campaign.json`·`table.json`·`archive/<id>/`) 또는 `sqlite`(같은 폴더의 `game.sqlite`; 처음 켤 때 있던 JSON을 한 번 읽어 넣고 원본은 남긴다. 보관한 판은 `meta.json`의 id로 가른다: 내용이 같아도 id가 다르면 둘 다 들어가고, 같은 id를 옮기거나 다시 넣으면 하나다. 같은 id인데 내용이 다르면 넣지 않고 "확인 필요"로 남겨, 켤 때의 `sqlite import:` 줄과 `sqlite-tools check`의 `unsure`에 보인다). 어느 쪽이든 보관함의 판 수 제한은 없다. SQLite 방식의 백업·검사·비교·복원은 `node v2/coc-play/scripts/sqlite-tools.mjs backup|check|compare|restore`(복원은 탁자를 멈춘 뒤). JSON 방식은 탁자를 멈추고 저장 폴더를 통째로 복사한다.
 - 공유 소리 폴더는 `COC_PLAY_MEDIA`(기본: 저장 폴더 옆의 `media`).
 - 새 판은 `spendLuck`·`recoverLuck`·`survivalLuck`·`houseCreation`을 켜고 시작한다(`v2/coc-play/coc/serve.mjs`). 저장된 판은 자기 설정을 지킨다.
 - 메인 화면의 새로하기·이어하기·준비된 시나리오, 보관과 이어하기의 규칙은 [START_FLOW.md](START_FLOW.md)와 [PLAY_RULEBOOK_DRAFT.md](PLAY_RULEBOOK_DRAFT.md) §6.
