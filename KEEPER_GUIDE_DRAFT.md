@@ -904,6 +904,8 @@
 ### 자료와 약속
 
 - 공개 조건이 선 핸드아웃과 그림은 엔진이 연다. `materials.waiting`의 키퍼 조건은 그 일이 벌어졌을 때 `coc_scene_show`로 연다.
+- **조우 삽화는 목격한 조사자에게 공개한다.** `role: encounter` 이미지와 연결한 그림 자료 ID를 `coc_scene_show`의 `investigatorIds`에 같은 목격자 목록으로 지정해 각각 공개한다. 자동 공개는 이벤트 목격자나 단서 공개 대상을 읽는다. 플래그만 성립하면 키퍼가 실제 목격자를 확인해 공개한다.
+- **무대 개체의 상태를 갱신한다.** NPC·적의 실제 이동은 `coc_scene_resolve`로 기록한다. `coc_screen_show`의 `kind: person`에 기존 NPC ID와 현장 장소를 사용하고, 형상이 바뀌면 `imageId`로 현재 투명본을 선택한다. `stageFor`로 현재 공개 대상을 교체한다. 빈 배열은 모두에게 무대에서 가린다. 이미 본 기록은 보존한다. 가림과 복귀는 [플레이 화면](PLAY_SCREEN.md#조우-삽화-열기닫기와-무대-표시)에 있다.
 - 인물과 조사자 사이의 약속은 `coc_promise_record`, 지켰거나 깼거나 풀어 준 일은 실제 행동을 근거로 `coc_promise_settle`.
 
 ### 조사자 교체
