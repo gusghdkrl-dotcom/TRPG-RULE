@@ -201,7 +201,7 @@
 | `caption` | 선택 | 공개 글 |
 | `reveal` | 필수 | 공개 조건 |
 
-JSON에는 그림 파일이나 인터넷 주소를 넣지 않는다. 그림은 나중에 그림 자체(`data:image/png|jpeg|webp;base64`)로 `img_` id에 붙이며, 시작할 때 비어 있어도 되고 게임 중에 넣어도 된다. 화면에 쓰이는 곳: `role: place`는 그 장소의 배경, 인물의 `portrait`는 그 인물의 얼굴, 조사자의 `portrait`는 수첩, `handout`·`map`은 자료 문서. 그림이 없는 자리는 공통 실루엣이다.
+엔진용 JSON은 이미지의 ID·대상·역할·공개 조건을 기록한다. 완성 ZIP은 §9의 연결표와 실제 이미지 파일을 함께 담는다. 현재 카드의 개별 등록 경로에서는 그림 자체(`data:image/png|jpeg|webp;base64`)를 `img_` ID에 붙인다. 기존 JSON 가져오기나 플레이 중 추가 그림에서도 이 경로를 사용할 수 있다. 화면에 쓰이는 곳: `role: place`는 그 장소의 배경, 인물의 `portrait`는 그 인물의 얼굴, 조사자의 `portrait`는 수첩, `handout`·`map`은 자료 문서. 그림이 없는 자리는 공통 실루엣이다.
 
 ### `looks` (외형 참고)
 
@@ -348,3 +348,46 @@ JSON에는 그림 파일이나 인터넷 주소를 넣지 않는다. 그림은 �
 5. 공격할 수 있는 개체마다 `figures`(또는 `monster`)와 `combatProfiles`가 있다.
 6. SAN·피해·보상의 수치가 책의 표와 같다.
 7. `closing`이 해결·부분 해결·철수·방치를 모두 다룬다.
+
+## 9. 이미지 포함 시나리오 ZIP 납품과 카드 연결 계약
+
+집필 프로젝트는 책의 최종 개정에서 PDF와 개별 이미지, 엔진 등록 자료를 같은 ZIP으로 납품한다. 이 절은 집필 출력과 구현 예정인 카드의 연결 계약이다. 현재 카드의 가져오기는 `scenario-package.json` 본문을 받으며, 실제 그림은 기존 `image.attach`로 하나씩 붙일 수 있다. 카드에 ZIP 가져오기가 들어가기 전에는 실게임 시험을 위해 ZIP에서 엔진용 JSON을 꺼내 기존 경로를 사용한다.
+
+| ZIP 안의 항목 | 용도 |
+| --- | --- |
+| `scenario-package.json` | **실게임용 ZIP에만 필수.** 기존 1~8절 형식의 엔진 등록 자료. `book.work`, `book.revision`, 확정 `investigatorIds`를 일치시킨다. |
+| `asset-manifest.json` | ZIP 루트의 파일 연결표. ZIP 종류, 책 제목·판본·개정, 각 `img_`의 실제 파일 경로와 공개 범위를 적는다. |
+| `keeper-book.pdf`, `player-handouts.pdf` | 같은 버전의 키퍼용 전체 원고와 실제로 건넬 지면의 모음. 카드에는 플레이어가 얻은 낱장 이미지가 표시된다. |
+| 원작 기틀 개요·시나리오 반영표·편집 기록 PDF | 원작 근거와 갈래·이미지·실제 지면의 대조 기록. PDF 이름은 기존 납품명을 사용한다. |
+| `assets/` | 배경·조사자 및 주요 NPC 초상·지역 지도·실내 평면도·단서 문서/사진의 최종 PNG·JPEG·WebP. 일반 NPC는 공통 실루엣을 사용한다. |
+
+가져오기용 이름은 `scenario-package.zip`이다. 시트 없이 진행하는 품질 시험은 `scenario-preview.zip`으로 납품하고 실제 등록 JSON을 생성하지 않는다. 시트 미확정 조사자에게는 등록 ID와 초상 연결을 임의로 배정하지 않는다. 시험 ZIP에는 만들 수 있는 주요 NPC와 장소, 지도·평면도·문서의 실제 그림과 PDF가 모두 들어간다. 시트와 판이 정해지면 같은 그림을 살려 실게임 ZIP을 만든다.
+
+### 이미지 연결표 `asset-manifest.json` 초안
+
+- 최상위 필드는 `version: 1`, `mode: "play" | "preview"`, `book: {title, edition, revision}`, `assets: [...]`다. `book` 표기는 책·편집 기록과 같고 `revision`은 실게임 ZIP의 `scenario-package.json`과 일치한다.
+- `assets` 원소는 `{imageId, path, visibility}`다. `imageId`마다 실제 파일은 하나다. `path`는 `assets/` 아래의 ZIP 내부 상대 경로다. `visibility`는 `player` 또는 `keeper`다. 파일명과 경로에 플레이어에게 숨길 사실을 담지 않는다. 외부 URL, 절대 경로, `..` 경로, 스크립트나 실행 파일, 비밀번호로 잠근 자료는 넣지 않는다.
+- 실게임에서 `visibility: "player"`인 그림은 기존 `extensions.images[imageId]`가 대상(`of`)·역할(`role`)·공개 조건(`reveal`)을 결정한다. 배경은 실제 장소와 장면, 초상은 해당 조사자나 NPC, 지도·평면도·문서는 키퍼가 공개할 핸드아웃과 연결한다. `extensions.handouts[ho_id].image`는 같은 이미지 ID를 가리킨다. 이미지 파일의 실제 데이터는 ZIP에 있다. 엔진용 JSON에 바이너리·URL·새 필드를 추가하지 않는다.
+- `visibility: "keeper"`인 평면도나 지도는 키퍼북·편집 기록에서 참조한다. 공개 조건을 탐색해 이 파일을 플레이어에게 내려 보내지 않는다. 같은 장소에 속한 자료라도 키퍼용 전체 도면과 공개용 도면은 각각 ID와 파일을 갖는다. 플레이어 자료 PDF 역시 이후 공개될 쪽을 포함하기 때문에 전체를 카드에 자동 표시하지 않는다.
+- 원고 시험의 ID는 책과 PDF 쪽에 연결한다. 시험용 ID는 실제 `investigatorIds`가 아니다. 기능 검수용 ZIP 하나를 만들었다고 실제 가져오기나 카드 표시가 검증됐다고 기록하지 않는다.
+
+연결표의 예시는 다음과 같다. 실게임에서 `img_school_hall`과 `img_hall_notice`의 공개 연결은 엔진 JSON에 있고, 전체 평면도 `img_school_full_plan`은 키퍼북이 참조한다.
+
+```json
+{
+  "version": 1,
+  "mode": "play",
+  "book": {"title": "메이플워드 리메이크", "edition": "집필 예시", "revision": 1},
+  "assets": [
+    {"imageId": "img_school_hall", "path": "assets/school-hall.webp", "visibility": "player"},
+    {"imageId": "img_hall_notice", "path": "assets/hall-notice.png", "visibility": "player"},
+    {"imageId": "img_school_full_plan", "path": "assets/school-full-plan.png", "visibility": "keeper"}
+  ]
+}
+```
+
+### 제작자가 최종 ZIP을 검수하는 순서
+
+1. 압축을 다시 열어 모든 경로와 PDF·이미지가 실제로 읽히는지 확인한다. 중복 ID, 빠진 파일, 빈 그림, 다른 개정의 파일을 찾고 고친다. `extensions.images`와 `extensions.handouts`를 거슬러 가며 금방 발견할 것, 아직 미공개인 것, 키퍼 전용인 것을 대조한다.
+2. 장소의 배경에 보이는 입구·방향·주요 시설을 지도·평면도와 맞춘다. 인물·문서의 윤곽과 글자·숫자가 카드의 일반적인 보기 크기에서 읽히고, PDF와 낱장 이미지가 같은 자료인지 직접 연다. 대표 장면의 배경, NPC 발화의 초상, 각각의 지도·평면도와 단서 문서 공개를 원고에서 한 번씩 추적한다.
+3. `mode: "play"`와 `mode: "preview"`를 분명히 적고, 실제 가져오기 확인 여부와 결과를 편집 기록에 남긴다. 게임용 가져오기는 파일과 참조 검사를 모두 통과한 다음에만 판에 반영한다. 일부 파일이 잘못되면 시트·선택은 유지하고 문제 파일·이미지 ID·연결 대상·이유와 다시 시도할 조작을 보여 준다.
