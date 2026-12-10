@@ -85,7 +85,7 @@ $env:COC_CORE_STATE="$HOME\coc-campaign.json"; node server/main.mjs
 
 | 순서 | 키퍼 | 플레이어 (화면) |
 |---|---|---|
-| 시작(준비된 사건 파일을 쓸 때) | 메인 화면의 준비된 시작이면 화면이 인원과 파일을 저장하므로 키퍼는 `coc_creation_open`부터. 채팅으로만 정했으면 `coc_prep_seats` 뒤 `coc_prep_prepared{title, id, scenario}` 한 번(제목만 주면 `preparedStored:false`). 장르 추첨·후보작·원작 선택 없이 조사자 생성으로 간다 | 준비 화면 |
+| 시작(준비된 사건 파일을 쓸 때) | 메인 화면의 준비된 시작이면 화면이 인원과 파일을 저장하고 엔진이 생성 자리를 준비본의 시대로 열므로 키퍼는 `coc_table_open` 하나. 채팅으로만 정했으면 `coc_prep_seats` 뒤 `coc_prep_prepared{title, id, scenario}` 한 번(제목만 주면 `preparedStored:false`). 장르 추첨·후보작·원작 선택 없이 조사자 생성으로 간다 | 준비 화면 |
 | 시작 | 인원·성별(`coc_prep_seats`; 플레이어가 장르를 고르면 `genre`로 받고, 아니면 엔진이 장르 추첨표 d100으로 뽑는다. 96–100 일반 장르는 두 번째 d100으로 세부 장르까지), 그 장르(일반 장르면 세부 장르) 안의 원작 추천 6편(`coc_work_propose`, 메이저 3·중간 2·마이너 1, `coc_cleared`의 판본 제외) → `coc_work_choose`, `coc_setting_set` | 준비 화면에서 누름(`/try`만 있으면 채팅) |
 | 조사자 | `coc_creation_open` | 나이, 굴림, 시트, 확정 |
 | 집필 | 준비 화면이 의뢰서를 내준다 → 플레이어가 `scenario-package.zip`을 넣고 "완료"(검사와 등록을 한 번에). 예전 JSON은 "예전 방식으로 넣기". 그림은 기다리지 않고 본편에서 스틸컷으로 `coc_image_attach` (화면이 없으면 `coc_commission` → `coc_package_import`) | 의뢰서 받기, ZIP 넣기, 완료 |
