@@ -16,7 +16,7 @@
 
 | 명령 | 하는 일 |
 |---|---|
-| `combat.start` | 참가자에 `readied`(DEX+50), `ammo: {무기: {loaded, capacity, slugs, action}}` |
+| `combat.start` | 참가자에 `readied`(DEX+50), `ammo: {무기: {loaded, capacity, slugs, action, spare}}` (`spare`는 2판의 시트 밖 총만) |
 | `combat.act` `shoot` | `weapon`, `mode`(`single`·`multi`·`burst`·`auto`), `quickLoad`, `shots: [{target, distanceYards|distanceFeet, rounds, gapYards, cover, fast, unaware, barrier, intoMelee, bonus, penalty}]` |
 | `combat.act` `throw` | `weapon`, `target`, 거리, `barrier`, `unaware` |
 | `combat.act` `aim`, `reload`, `repair` | 조준, 장전(`shells`·`clip`·`belt`), 걸림 수리(`mechanical`·`firearm`) |
