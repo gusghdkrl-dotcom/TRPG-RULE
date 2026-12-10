@@ -318,7 +318,7 @@
 | `waitRound` | 키퍼 | `coc_wound_wait_round`: `patientId` | 주사위 없는 라운드를 보냄. 쓰러진 직후 또는 안정이 풀린 직후 (p.65, 120) |
 | `dyingCon` | 빈사자의 플레이어 | `coc_care_request` `care:"dyingCon"`, `investigatorId`=빈사자 → 카드 | 라운드 끝의 CON. 실패하면 사망 (p.120) |
 | `firstAid` | 치료자의 플레이어 | `coc_care_request` `care:"firstAid"`, `investigatorId`=치료자, `patientId` → 카드 | 성공하면 임시 안정, `timeHeld`가 풀림 (p.120) |
-| `medicine` | 치료자의 플레이어 | `coc_care_request` `care:"medicine"`, `minutes`(60 이상) → 카드 | 시계가 가고, 그 사이의 매시간 CON을 먼저 정산. 실패하면 의학 없이 중단. 성공하면 빈사 해제, HP +1D3 (p.120–121) |
+| `medicine` | 치료자의 플레이어 | `coc_care_request` `care:"medicine"`, `minutes`(60 이상) → 카드 | 시계가 가고, 그 사이의 매시간 CON을 먼저 정산(그 CON은 엔진이 굴리고, 카드로 보낸 눈은 의학 판정의 것이다). 실패하면 의학 없이 중단. 성공하면 빈사 해제, HP +1D3 (p.120–121) |
 | `npcCon` | 키퍼 | `coc_npc_dying_con`: `patientId` | 플레이어가 없는 빈사자의 라운드 끝 CON을 바로 굴림 (p.120) |
 | (시트 없는 치료자) | 키퍼 | `coc_care_keeper`: `care`, `patientId`, `name`, `value` | 키퍼의 굴림으로 바로 정산 |
 
