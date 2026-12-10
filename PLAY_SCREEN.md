@@ -67,7 +67,7 @@ MCP Apps의 `ui/message`, 없으면 `window.openai.sendFollowUpMessage`를 쓴�
 
 ## 조우 삽화 열기·닫기와 무대 표시
 
-> **설계 상태 · 아직 배포되지 않음.** 이 절은 구현 계획서 §3.5의 설계다. 지금 엔진과 카드에는 이미지 역할 `sprite`·`enemy`·`encounter`, `coc_screen_show`의 `stageFor`·`imageId`, 삽화 여닫기와 무대 가림이 없고(준비본의 그림 역할은 `place`·`portrait`·`map`·`handout`만 받는다), r8 화면 검수도 하지 않았다. 구현과 검수는 후속이다.
+> **구현 상태 (2026-12-10).** 그림 역할 `sprite`·`enemy`·`encounter`·`item`을 완성 ZIP·패키지가 받는다(`of`가 역할에 맞지 않으면 `ROLE_TARGET`). 카드는 투명본을 그 인물이 있는 조사자의 무대에 세우고, 삽화와 그 `kind: picture` 자료를 모두 받은 조사자에게 「조우 삽화」 단추를 보이며, 펼친 동안 무대의 인물·적을 가리고 닫으면 현재 상태로 다시 그린다. 화면의 조사자가 바뀌어 볼 수 없게 되면 접는다. **아직 없는 것:** `coc_screen_show`의 `stageFor`·`imageId`, 형상(같은 인물의 다른 그림) 전환, 여러 투명본을 한 번에 세우기(지금은 한 명), r8 카페의 실제 화면 검수.
 
 | 자산 | 이미지 역할과 연결 대상 |
 | --- | --- |
@@ -76,6 +76,7 @@ MCP Apps의 `ui/message`, 없으면 `window.openai.sendFollowUpMessage`를 쓴�
 | 무대 NPC | `sprite` · 해당 NPC ID와 투명 PNG 또는 WebP |
 | 무대 적 | `enemy` · 해당 NPC ID와 투명 PNG 또는 WebP |
 | 조우 삽화 | `encounter` · `kind: picture` 자료 ID. 자료의 `image`도 이 삽화의 이미지 ID를 참조 |
+| 물건 그림 | `item` · 물건 ID. 조사자가 실제로 지니고 그림의 공개 조건이 맞은 동안 그 조사자의 가방에 |
 
 무대에는 실제 위치, 현재 공개 대상, 현재 형상 이미지의 공개 조건을 충족한 개체를 그린다. `coc_screen_show`의 `stageFor`는 개체의 현재 공개 대상을 바꾸며 이미 본 기록은 보존한다. 실제 장소 이동은 엔진에 기록한다.
 

@@ -195,7 +195,7 @@
 | 필드 | 필수 | 내용 |
 |---|---|---|
 | `of` | 필수 | `pl_`·`npc_`·`it_`·`ho_` 중 하나의 id, 또는 조사자 id |
-| `role` | 필수 | `place`, `portrait`, `sprite`, `enemy`, `encounter`, `item`, `map`, `handout` — `sprite`·`enemy`·`encounter`·`item`은 설계 상태다. 지금 엔진은 `place`·`portrait`·`map`·`handout`만 받고 나머지는 준비본에서 거절한다(구현 계획서 §3.5·§3.7, 후속) |
+| `role` | 필수 | `place`, `portrait`, `sprite`, `enemy`, `encounter`, `item`, `map`, `handout` — 엔진이 여덟 역할을 모두 받는다(2026-12-10). `of`가 역할에 맞지 않으면 `ROLE_TARGET`(`sprite`·`enemy`는 NPC, `encounter`는 `kind: picture` 자료, `item`은 물건). `coc_screen_show`의 `stageFor`·`imageId`와 형상 전환은 아직 없다(구현 계획서 §3.5, 후속) |
 | `sourcing` | 필수 | `generate`(새로 그림), `original_work`(확정 판본의 원작 이미지), `silhouette`(공통 실루엣) |
 | `brief` | `generate`·`original_work`면 필수 | 무엇이 보여야 하는지, 원작이면 판본과 장면 위치. 숨은 것을 그리지 않는다 |
 | `caption` | 선택 | 공개 글 |
