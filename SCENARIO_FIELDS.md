@@ -31,7 +31,7 @@
 | `closing` | 글(선택). 키퍼만. 언제 맺을 수 있고 해결·실패·철수·방치 뒤에 무엇이 남는지. 만드는 기준에서는 적는다 |
 | `endings` | 목록(선택). 비거나 하나여도 된다 |
 | `roles` | 준비된 사건만(선택). `{쓴id: {public?, needs?, alternatives?, keeper?}}`. 아래 "역할과 대안" |
-| `prologue` | 준비된 사건 파일만(선택). `{lines?, firstGoal?}` 틀. 글 안의 `{쓴id}`는 그 자리를 맡은 조사자 이름으로 바뀐다(`roles`가 없으면 `motives`를 받은 조사자). 이름이 다 들어가면 그대로 쓰고, 아니면 엔진이 그 글에 이름과 각자의 `motives`를 붙인다. 시트의 배경(`Significant People`)은 비공개라 옮기지 않으며, 공개할 관계는 `lines`에 적는다. `firstGoal`이 없으면 목표 줄은 없다. 엔진은 관계·목표를 지어내지 않는다. 꼴이 틀리면 메인 화면에서 고를 때 거절된다 |
+| `prologue` | 준비된 사건 파일만(선택). 지금 양식은 `{standard: 3, lines, firstGoal, intros, firstTargets}`: `standard: 3`을 적은 파일은 lines 2~8개, firstGoal, 쓴 자리(`motives`·`roles`의 id)마다 공개 소개 `intros`, 첫 대상 `firstTargets` 1~6개가 모두 있어야 하며(하나라도 빠지면 메인 화면에서 고를 때 거절되고 지금 판·보관함은 그대로), 화면에는 각자의 공개 소개가 그 조사자 이름 뒤에, 첫 대상이 「먼저 닿을 수 있는 것」 한 줄로 나온다(단추가 아니다). 이전 양식 `{lines?, firstGoal?}`과 prologue 없는 파일은 아래처럼 예전대로 읽는다. 이전 양식: 글 안의 `{쓴id}`는 그 자리를 맡은 조사자 이름으로 바뀐다(`roles`가 없으면 `motives`를 받은 조사자). 이름이 다 들어가면 그대로 쓰고, 아니면 엔진이 그 글에 이름과 각자의 `motives`를 붙인다. 시트의 배경(`Significant People`)은 비공개라 옮기지 않으며, 공개할 관계는 `lines`에 적는다. `firstGoal`이 없으면 목표 줄은 없다. 엔진은 관계·목표를 지어내지 않는다. 꼴이 틀리면 메인 화면에서 고를 때 거절된다 |
 
 ## 역할과 대안 (`roles`, 준비된 사건)
 

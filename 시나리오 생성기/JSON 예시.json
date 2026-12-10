@@ -49,7 +49,7 @@
  ],
  "extensions": {
   "looks": {"ada": {"reference": "Florence Pugh", "nationality": "영국", "source": "chosen", "note": "영어권 항구의 여성 기자"}, "npc_warden": {"reference": "Mark Strong", "nationality": "영국", "source": "chosen", "note": "부두를 오래 지킨 중년의 등지기"}},
-  "prologue": {"lines": ["부두에 닿았을 때 해는 거의 졌습니다."], "firstGoal": "배가 오기 전에 등을 켠다.", "firstPlace": "pl_pier"},
+  "prologue": {"lines": ["부두에 닿았을 때 해는 거의 졌습니다.", "등지기는 오늘 밤 처음 맡은 일을 알려 주겠다며 헛간 앞에서 기다리기로 했습니다."], "firstGoal": "배가 오기 전에 등을 켠다.", "firstPlace": "pl_pier", "intros": {"ada": "부두 관리 조합에 이번 주부터 고용된 등지기 대리. 해가 지면 부두 끝 등을 켜는 것이 지금 맡은 일이다."}, "firstTargets": ["헛간 앞에 서 있는 등지기", "헛간 문에 걸린 자물쇠"]},
   "handouts": {
    "ho_ledger": {"title": "부두 장부", "kind": "record", "text": "기름을 가지러 창고에 감. 곧 돌아옴.", "reveal": [{"clue": "cl_warden_in_shed"}], "clues": ["cl_warden_in_shed"]}
   },
