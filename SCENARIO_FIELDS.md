@@ -24,7 +24,7 @@
 | `places` | `{id: {name, arrive, keeper?, when?}}` |
 | `routes` | `[{from, to, minutes, unless?}]`. 양방향, `minutes` 1 이상. 모든 장소가 `startPlace`에서 이어져야 함. `unless`의 상태가 서면 길이 닫힘 |
 | `npcs` | `{id: {name, at, wants, knows, means, keeper?, monster?, when?}}`. `at`은 장소 id 또는 `null`, `knows`는 글의 목록. `monster`는 `deep_one`, `ghoul`, `dark_young`, `mi_go`, `star_spawn`, `wolf` 중 하나 |
-| `items` | `{id: {name, at, keeper?, when?}}`. `at`은 장소·인물·참가 조사자 id 또는 `null`(시작할 때 지닌 것은 그 조사자 id) |
+| `items` | `{id: {name, at, keeper?, when?, ammo?}}`. `at`은 장소·인물·참가 조사자 id 또는 `null`(시작할 때 지닌 것은 그 조사자 id). `ammo`는 탄약 보급처(2판): `{fits: [무기 id], rounds: 1–999, sold?: true}`. 맞는 총, 처음 수, 파는지(아니면 가져가는 것). 남은 수는 이야기에 따로 남고 다시 차지 않는다([HOUSE_CREATION.md](HOUSE_CREATION.md)) |
 | `clues` | `{id: {text, opens, key, sources}}`. `opens`는 이 단서가 여는 다음 길(키퍼용) |
 | `flags` | 상태 이름의 목록. 여기 적은 것만 쓸 수 있음 |
 | `events` | 시한 사건의 목록 |
