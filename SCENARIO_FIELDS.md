@@ -4,7 +4,7 @@
 
 **준비된 시나리오(`scenarios/<id>.json`)는 손으로 등록하지 않는다.** 메인 화면의 준비된 시작(`trpg_v2_games_prepared`)이나 키퍼의 `coc_prep_prepared{title, id, scenario}`가 파일을 판에 함께 저장하고, 자리마다 시트가 확정되면 엔진이 아래 `roles`로 시트에 묶어 공동 프롤로그와 함께 등록한다(전부 아니면 전무). 묶지 못하면 이유가 `coc_prep_view`의 `preparedBlocked`에, 제목만 남은 예전 저장은 `preparedStored:false`로 나오고, 키퍼는 `coc_prep_begin{scenario?}`로 연다. 그때 `coc_scene_register`를 부르면 거절된다.
 
-호출(키퍼가 직접 쓴 사건): `coc_scene_register{requestId, scenario, investigatorIds, prologue?}`. 직접 쓴 사건에 `prologue {lines, firstGoal}`를 주면: lines는 공개 문단 2~8개(각 600자 이하)이고 만들어진 조사자 모두의 이름이 들어가야 하며, 관계와 함께 온 이유를 쓴다. firstGoal은 공동 목표 한 줄(300자 이하). 준비된 사건 파일의 `prologue`는 선택이다(아래 표). 개인 사연은 넣지 않는다. 있으면 오프닝(premise) → 프롤로그 → 본편 순서로 열린다. 사건 파일의 motives가 `ada`/`ben`처럼 만들어진 id와 다르면 순서대로 이어 준다. 조사자 id는 `coc_roll_view`의 `investigators`에 있다. **만들기 전에 조사자마다 `coc_keeper_sheet{investigatorId}`로 직업·특성치·기능치·Credit Rating·배경을 읽는다. 여기의 `skills`는 값이 정해진 것만이다. 없는 기능(예: `Fighting (Brawl)`, Demolitions)은 대개 기본치로 굴릴 수 있다. Appraise처럼 시트에 값이 비어 있는 기능은 굴림이 `unresolved_base`로 거절되며 이 도구에는 값을 정하는 길이 없으므로, 단서의 길로 삼지 않는다.** 누가 무엇을 잘하는지 모르고 단서에 판정을 걸지 않는다.
+호출(키퍼가 직접 쓴 사건): `coc_scene_register{requestId, scenario, investigatorIds, prologue?}`. 직접 쓴 사건에 `prologue {lines, firstGoal}`를 주면: lines는 공개 문단 2~8개(각 600자 이하)이고 만들어진 조사자 모두의 이름이 들어가야 하며, 1인은 개인의 참여 이유, 2~3인은 이미 정한 관계와 함께 온 이유를 쓴다. firstGoal은 이번 판 첫 목표 한 줄(300자 이하). 준비된 사건 파일의 `prologue`는 선택이다(아래 표). 개인 사연은 넣지 않는다. 있으면 오프닝(premise) → 프롤로그 → 본편 순서로 열린다. 사건 파일의 motives가 `ada`/`ben`처럼 만들어진 id와 다르면 순서대로 이어 준다. 조사자 id는 `coc_roll_view`의 `investigators`에 있다. **만들기 전에 조사자마다 `coc_keeper_sheet{investigatorId}`로 직업·특성치·기능치·Credit Rating·배경을 읽는다. 여기의 `skills`는 값이 정해진 것만이다. 없는 기능(예: `Fighting (Brawl)`, Demolitions)은 대개 기본치로 굴릴 수 있다. Appraise처럼 시트에 값이 비어 있는 기능은 굴림이 `unresolved_base`로 거절되며 이 도구에는 값을 정하는 길이 없으므로, 단서의 길로 삼지 않는다.** 누가 무엇을 잘하는지 모르고 단서에 판정을 걸지 않는다.
 
 `unless`·`requires`·`all`·`none`·`flags`는 어디에 있든 **상태 이름의 목록**이다(하나여도 `["이름"]`). `events`·`routes`·`effects`·`endings`·`sources`·`knows`도 목록이다. id는 비어 있지 않은 글이면 된다(영문과 밑줄을 권한다).
 
@@ -35,7 +35,7 @@
 
 ## 역할과 대안 (`roles`, 준비된 사건)
 
-준비된 사건은 누가 할지 모른 채 쓴다. 파일은 조사자를 `ada`·`ben` 같은 **쓴 id**로 적는다(`motives`의 키, `items[].at`, 사건 `where`의 `{item, at}`, 효과 `{item, to}`). 등록할 때 쓴 id마다 실제 조사자 한 명이 묶이고 그 사람에게 이유(`motives`)와 처음 지닌 물건이 넘어간다. 원작의 고정 사실·시대·무대(장소, 인물, 단서, 사건, 결말, `truth`)는 그대로다.
+준비된 사건은 누가 할지 모른 채 쓴다. 파일은 조사자를 `ada`·`ben` 같은 **쓴 id**로 적는다. 해당 준비본이 지원하는 1~3인 구성의 자리 수와 맞춘다(`motives`의 키, `items[].at`, 사건 `where`의 `{item, at}`, 효과 `{item, to}`). 등록할 때 쓴 id마다 실제 조사자 한 명이 묶이고 그 사람에게 이유(`motives`)와 처음 지닌 물건이 넘어간다. 원작의 고정 사실·시대·무대(장소, 인물, 단서, 사건, 결말, `truth`)는 그대로다.
 
 | 필드 | 값 |
 |---|---|
