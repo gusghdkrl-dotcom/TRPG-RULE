@@ -73,7 +73,12 @@
 
 [REGISTRY_LINKS.md](REGISTRY_LINKS.md): 시험에 직접 연결한 기대값 목록. 전체 1072개 중 일부다.
 
-## 아직 없는 것
+## 아직 없는 것 — 개발 기록(과거: 1단계 두 번째 작업 당시)
+
+> **이 목록은 개발 기록(과거)이며 현행 구현 상태가 아니다.** 1단계 두 번째 작업(생성 마무리·성장·Luck)을 마쳤을 때 범위 밖이던 것을 그대로 남긴 것이다. 위의 규칙 본문(성장·Luck·재정)은 그대로 현행이다.
+>
+> - **그 뒤 구현된 것.** 장비·가격표와 무기표·근접전·부상([STAGE1_COMBAT.md](STAGE1_COMBAT.md)), 사격([STAGE1_RANGED.md](STAGE1_RANGED.md)), 추격([STAGE1_CHASE.md](STAGE1_CHASE.md)), SAN과 자가 치료([STAGE1_SANITY.md](STAGE1_SANITY.md)), 신화서와 주문([STAGE1_MAGIC.md](STAGE1_MAGIC.md)), 훈련·나이 먹음·연줄(운영서 「나이 먹음 · 훈련 · 연줄」), MCP 도구와 플레이 화면([PLAY_SCREEN.md](PLAY_SCREEN.md), [PLAY_SETUP.md](PLAY_SETUP.md)), 키퍼의 주사위(운영서 「키퍼의 주사위」).
+> - **현행 목록의 기준.** 지금 카드와 도구로 되지 않는 것은 [KEEPER_GUIDE_DRAFT.md](KEEPER_GUIDE_DRAFT.md)의 「아직 카드에서 굴리지 않는 것」·「아직 키퍼가 손으로 처리하는 것」이 기준이다(예: 배경 표 굴림은 지금도 MCP 도구가 없다). 아래 항목 가운데 위에 적히지 않은 것(시대별 이름표, 경험 패키지, 다른 시대 등)은 이 문서가 현행 여부를 보증하지 않는다.
 
 - 장비·가격표 (H p.238–249, K p.396–400)와 무기표. 구매 명령은 가격을 입력받는다.
 - 시대별 이름표 (H p.54–55), 핸드북의 경험 패키지 (H p.61–62), 1920s·현대 외 시대.

@@ -25,11 +25,12 @@
 | `routes` | `[{from, to, minutes, unless?}]`. 양방향, `minutes` 1 이상. 모든 장소가 `startPlace`에서 이어져야 함. `unless`의 상태가 서면 길이 닫힘 |
 | `npcs` | `{id: {name, at, wants, knows, means, keeper?, monster?, when?}}`. `at`은 장소 id 또는 `null`, `knows`는 글의 목록. `monster`는 `deep_one`, `ghoul`, `dark_young`, `mi_go`, `star_spawn`, `wolf` 중 하나. `monster`가 없는 인물의 `name`이 지난 판 조사자나 지난 판 다른 이야기의 인물 이름이면 거절(`npc_name_used`, 같은 `scenarioId`를 다시 하면 같은 사람): KEEPER_GUIDE_DRAFT.md "인물 이름" |
 | `items` | `{id: {name, at, keeper?, when?, ammo?}}`. `at`은 장소·인물·참가 조사자 id 또는 `null`(시작할 때 지닌 것은 그 조사자 id). `ammo`는 탄약 보급처(2판): `{fits: [무기 id], rounds: 1–999, sold?: true}`. 맞는 총, 처음 수, 파는지(아니면 가져가는 것). 남은 수는 이야기에 따로 남고 다시 차지 않는다([HOUSE_CREATION.md](HOUSE_CREATION.md)) |
-| `clues` | `{id: {text, opens, key, sources}}`. `opens`는 이 단서가 여는 다음 길(키퍼용) |
+| `clues` | `{id: {text, opens, key, sources}}`. `opens`는 이 단서가 여는 다음 길(키퍼용). 밖에서 집필해 납품하는 새 원고는 `opens`를 `대결 이점: …`으로 시작한다(경로 단서는 `대결 이점: 없음(경로 단서 — 사유)`. 「CoC 엔진용 JSON 출력 규격」 §4 「단서」). 엔진은 글인지만 검사하므로 구형 사건 파일은 그대로 열린다 |
 | `flags` | 상태 이름의 목록. 여기 적은 것만 쓸 수 있음 |
 | `events` | 시한 사건의 목록 |
 | `closing` | 글(선택). 키퍼만. 언제 맺을 수 있고 해결·실패·철수·방치 뒤에 무엇이 남는지. 만드는 기준에서는 적는다 |
 | `endings` | 목록(선택). 비거나 하나여도 된다 |
+| `crisis` | 객체(직접 등록에서는 선택, 가져오는 책의 `formatVersion` `"1.1"`에서는 필수). 최종 위기의 진입 조건과 해결 또는 결과 확정 조건. 아래 "`crisis`" |
 | `roles` | 준비된 사건만(선택). `{쓴id: {public?, needs?, alternatives?, keeper?}}`. 아래 "역할과 대안" |
 | `prologue` | 준비된 사건 파일만(선택). 지금 양식은 `{standard: 3, lines, firstGoal, intros, firstTargets}`: `standard: 3`을 적은 파일은 lines 2~8개, firstGoal, 쓴 자리(`motives`·`roles`의 id)마다 공개 소개 `intros`, 첫 대상 `firstTargets` 1~6개가 모두 있어야 하며(하나라도 빠지면 메인 화면에서 고를 때 거절되고 지금 판·보관함은 그대로), 화면에는 각자의 공개 소개가 그 조사자 이름 뒤에, 첫 대상이 「먼저 닿을 수 있는 것」 한 줄로 나온다(단추가 아니다). 이전 양식 `{lines?, firstGoal?}`과 prologue 없는 파일은 아래처럼 예전대로 읽는다. 이전 양식: 글 안의 `{쓴id}`는 그 자리를 맡은 조사자 이름으로 바뀐다(`roles`가 없으면 `motives`를 받은 조사자). 이름이 다 들어가면 그대로 쓰고, 아니면 엔진이 그 글에 이름과 각자의 `motives`를 붙인다. 시트의 배경(`Significant People`)은 비공개라 옮기지 않으며, 공개할 관계는 `lines`에 적는다. `firstGoal`이 없으면 목표 줄은 없다. 엔진은 관계·목표를 지어내지 않는다. 꼴이 틀리면 메인 화면에서 고를 때 거절된다 |
 
@@ -94,6 +95,12 @@
 
 `now`는 지나간 일의 기록으로 계속 남는다. "지금 어떻다"는 `when`에 쓴다.
 
+## `crisis` (이 게임의 하우스룰, 사용자 결정 2026-12-12)
+
+`{title, keeper, enter: [{id, all?, none?, place?, keeper}], settle: [{id, result: "resolved"|"failed", all, none?, keeper}]}`. 최종 위기가 무엇으로 시작되고(`enter` 중 하나) 무엇으로 결과가 확정되는지(`settle` 중 하나)를 상태와 장소로 적는다. `place`는 장소 id 하나 또는 목록이고, 이야기에 남아 있는 조사자가 그곳에 있어야 성립한다. `enter`는 `all`이 있거나 `place`가 `startPlace`가 아니어야 한다. `settle`의 `all`은 하나 이상이다. `resolved`는 해결(전투든 비전투든), `failed`는 실패했지만 결과가 확정된 경우다. 조건 id는 서로 겹치지 않는다. 글은 모두 키퍼만 본다.
+
+엔진은 `scene.crisis`에 단계(`ahead` → `entered` → `settled`)와 전환 근거(`entered`·`settled`: `by` 조건 id, `minute`·`time`, `command`, `why`), 진입 뒤의 플레이 기록(`acts`)을 저장하고 `coc_scene_view`의 `crisis`로 보여 준다. 명령 하나에 한 단계만 움직이고, 결과 확정에는 진입 뒤의 선언·조사자 판정·전투·추격 중 하나가 필요하다(`failed`는 사건 발생이나 시간 경과도 인정). `settled` 전에는 `coc_scene_end`가 `crisis_ahead`·`crisis_open`으로 거절된다(`gameover: true`와 두 번째 확정 손실은 예외). `crisis`가 없는 사건에는 이 검증이 없다. 운영 순서는 운영서 「맺음」.
+
 ## `endings`
 
 `{id, title, keeper, all?, none?, after?}`. `all`·`none`은 상태, `after`는 시작 뒤 지난 분. 셋 중 하나는 있어야 한다. 조건이 맞으면 `coc_scene_view`의 `endings`에 나온다. 모든 진행을 덮을 필요는 없다. 맞는 것이 없으면 `coc_scene_end`에 `title`과 `why`를 주고 그때의 결말을 짓는다. 위협이 남아 있는데 좋은 결말의 조건이 벌써 서지 않는지는 살핀다(`after`나 상태를 더한다). 허용은 끝내라는 뜻이 아니다.
@@ -111,6 +118,6 @@
 
 `coc_scene_view{place?, within?}` · `coc_scene_declare{investigatorId, activity: travel|search|talk|act|wait, text, to | minutes | until | untilEvent}` · `coc_scene_halt{investigatorId}` · `coc_scene_escape{investigatorId, to, text, minutes?, reason?}` · `coc_scene_carry{investigatorId, to?, carrierIds?, npcCarrierIds?, text, minutes?, reason?, resume?, turnBack?}` · `coc_scene_proceed{maxMinutes?}` · `coc_scene_resolve{why, effects}` · `coc_scene_reveal{clueId, investigatorId, sourceId?, checkId?}` · `coc_scene_share{clueId, from, to, means?}` · `coc_scene_narrate{text, entry?}` · `coc_scene_extend{why, add}` · `coc_scene_end{endingId | title+why, text, epilogues?}`. 전투 밖의 피해와 SAN 보상은 `coc_wound_damage{who, source, amount | severity | dice, armor?, armorApplies?}` · `coc_san_award{investigatorIds, dice, occasion}`. 모두 `requestId`를 받는다(`view` 제외). 대기 중인 굴림은 그 결과가 닿는 것(사건, 굴린 사람의 행동 끝, 같은 곳에서 끝나는 일) 앞에서만 `proceed`를 막고, SAN·치료·빈사·일시적 광기의 굴림은 모든 시간을 막는다(키퍼 지침 "흩어진 조사자와 대기 중인 굴림", 구현의 약속). `untold`에는 도착·끝난 일·중단·끊긴 일·목격·단서·전달·달아남·이송 시작·길에서 멈춤·옮겨 도착이 온다. `wait`의 `until`은 시작 뒤 지난 분이고 `untilEvent`는 사건 id다.
 
-`coc_scene_extend`의 `add`: `places`·`npcs`·`items`·`clues`는 **새 id**의 객체, `routes`·`flags`·`events`·`endings`는 목록. 더하는 사건의 `at`은 지금(시작 뒤 지난 분)보다 뒤여야 한다. 있는 장소·인물·물건에 줄을 보태려면 `when: {places|npcs|items: {있는id: [줄]}}`, 있는 단서에 길을 보태려면 `sources: {있는단서id: [길]}`. 마무리 방향이 없는 사건에는 `closing`(글)을 한 번 보탤 수 있다. 기존 글은 고치지 못한다.
+`coc_scene_extend`의 `add`: `places`·`npcs`·`items`·`clues`는 **새 id**의 객체, `routes`·`flags`·`events`·`endings`는 목록. 더하는 사건의 `at`은 지금(시작 뒤 지난 분)보다 뒤여야 한다. 있는 장소·인물·물건에 줄을 보태려면 `when: {places|npcs|items: {있는id: [줄]}}`, 있는 단서에 길을 보태려면 `sources: {있는단서id: [길]}`. 마무리 방향이 없는 사건에는 `closing`(글)을 한 번 보탤 수 있다. 최종 위기는 `crisis`로 보탠다: 없는 사건에는 전체(`{title, keeper, enter, settle}`)를 한 번, 있는 사건에는 새 id의 `enter`·`settle` 조건만(이미 성립한 조건은 거절, 적힌 조건은 그대로). 기존 글은 고치지 못한다.
 
 판정은 `coc_roll_request{requestId, rollId, investigatorId, skill 또는 characteristic, goal, stakes, difficulty?}`로 열고(특성치 출처는 `characteristic:"INT"`처럼) 플레이어가 카드에서 굴린 뒤 `coc_keeper_rolls`에서 `checkId`를 읽는다. 강행한 판정에는 `checkId`(처음 굴림)와 `pushedCheckId`(강행한 굴림)가 함께 오고, 단서의 `checkId`에는 `pushedCheckId`를 낸다. `coc_roll_narrate{requestId, rollId, text}`로 알린다. 판정은 조사자가 그곳에 닿은 뒤, 길 위가 아닐 때 굴려야 단서를 가져온다.
