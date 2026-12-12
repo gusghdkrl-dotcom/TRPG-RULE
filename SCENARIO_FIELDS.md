@@ -20,7 +20,7 @@
 | `title`, `premise`, `truth` | 글. `truth`는 키퍼만 |
 | `startPlace` | `places`의 id |
 | `startTime` | 시작 시각, 하루의 분 (19:00은 1140) |
-| `motives` | `{조사자id: 글}`. 참가 조사자 전원 |
+| `motives` | `{조사자id: 글}`. 참가 조사자 전원. 첫 장면보다 먼저(공동 프롤로그) 읽히므로 여기서 부르는 인물은 누구인지와 함께 적는다([SCENARIO_CRITERIA.md](SCENARIO_CRITERIA.md) 「첫 화면의 글」) |
 | `places` | `{id: {name, arrive, keeper?, when?}}` |
 | `routes` | `[{from, to, minutes, unless?}]`. 양방향, `minutes` 1 이상. 모든 장소가 `startPlace`에서 이어져야 함. `unless`의 상태가 서면 길이 닫힘 |
 | `npcs` | `{id: {name, at, wants, knows, means, keeper?, monster?, when?}}`. `at`은 장소 id 또는 `null`, `knows`는 글의 목록. `monster`는 `deep_one`, `ghoul`, `dark_young`, `mi_go`, `star_spawn`, `wolf` 중 하나. `monster`가 없는 인물의 `name`이 지난 판 조사자나 지난 판 다른 이야기의 인물 이름이면 거절(`npc_name_used`, 같은 `scenarioId`를 다시 하면 같은 사람): KEEPER_GUIDE_DRAFT.md "인물 이름" |
@@ -35,7 +35,7 @@
 
 ## 역할과 대안 (`roles`, 준비된 사건)
 
-준비된 사건은 누가 할지 모른 채 쓴다. 파일은 조사자를 `ada`·`ben` 같은 **쓴 id**로 적는다. 해당 준비본이 지원하는 1~3인 구성의 자리 수와 맞춘다(`motives`의 키, `items[].at`, 사건 `where`의 `{item, at}`, 효과 `{item, to}`). 등록할 때 쓴 id마다 실제 조사자 한 명이 묶이고 그 사람에게 이유(`motives`)와 처음 지닌 물건이 넘어간다. 원작의 고정 사실·시대·무대(장소, 인물, 단서, 사건, 결말, `truth`)는 그대로다.
+준비된 사건은 누가 할지 모른 채 쓴다. 파일은 조사자를 `ada`·`ben` 같은 **쓴 id**로 적는다. 쓴 id는 1~3개이고 실제 인원과 달라도 된다(아래 「묶는 순서」, 사용자 결정 2026-12-12: 어느 사건이든 1~3명이 한다)(`motives`의 키, `items[].at`, 사건 `where`의 `{item, at}`, 효과 `{item, to}`). 등록할 때 쓴 id마다 실제 조사자 한 명이 묶이고 그 사람에게 이유(`motives`)와 처음 지닌 물건이 넘어간다. 원작의 고정 사실·시대·무대(장소, 인물, 단서, 사건, 결말, `truth`)는 그대로다.
 
 | 필드 | 값 |
 |---|---|
@@ -44,9 +44,9 @@
 | `alternatives` | `needs`가 있을 때만. 1~6개 `[{occupations?, skills?, note?}]`. 아무도 `needs`에 맞지 않으면 이 중 하나에 맞는 사람이 맡는다. `note`는 그때 키퍼가 읽을 운영 방법 |
 | `keeper` | 300자 이하. 키퍼만 |
 
-묶는 순서: 쓴 id와 같은 id의 조사자는 그 자리를 그대로 맡는다. 나머지는 `needs`가 있는 자리를 모두 채우는 배정 가운데 `needs`에 맞는 사람(3) > 대안에 맞는 사람(2) > 요구 없는 자리(1)의 합이 가장 큰 것, 같으면 자리 순서다. `needs`가 있는 자리를 누구도(대안으로도) 못 채우면 등록되지 않고 이유가 남는다. 조사자가 쓴 자리보다 적으면 요구 없는 자리가 비고 그 자리의 물건은 `startPlace`에 놓인다. 많으면 남는 사람은 쓴 이유를 차례로 받고 물건은 받지 않는다. 묶인 결과는 키퍼의 `coc_scene_view`의 `roles`(누가 무엇으로 맡았는지, 대안의 `note`)에, `public`은 공용 화면의 `roles`에 나온다. 쓴 id는 화면에 나오지 않는다.
+묶는 순서: 쓴 id와 같은 id의 조사자는 그 자리를 그대로 맡는다. 나머지는 `needs`가 있는 자리를 모두 채우는 배정 가운데 `needs`에 맞는 사람(3) > 대안에 맞는 사람(2) > 요구 없는 자리(1)의 합이 가장 큰 것, 같으면 자리 순서다. `needs`가 있는 자리를 누구도(대안으로도) 못 채워도 등록은 막히지 않는다: 역할은 제안일 뿐이라 그 자리는 `by: suggested`로 누군가에게 간다(사용자 결정 2026-12-12). 조사자가 쓴 자리보다 적으면 요구 없는 자리가 비고 그 자리의 물건은 `startPlace`에 놓인다. 많으면 남는 사람은 쓴 이유를 차례로 받고 물건은 받지 않는다. 묶인 결과는 키퍼의 `coc_scene_view`의 `roles`(누가 무엇으로 맡았는지, 대안의 `note`)에, `public`은 공용 화면의 `roles`에 나온다. 쓴 id는 화면에 나오지 않는다.
 
-가져오는 책(패키지)에서는 같은 기록을 `extensions.roles`에 **패키지의 `investigatorIds`로** 적는다. 각 조사자는 자기 자리의 `needs`나 대안 하나에 맞아야 한다(`ROLE_UNFILLED`).
+가져오는 책(패키지)에서는 같은 기록을 `extensions.roles`에 **자리 순서(`pc1`·`pc2`·`pc3`)로** 적는다(예전 형식의 책은 패키지의 `investigatorIds`로). 앉은 조사자가 자기 자리의 `needs`에도 대안에도 맞지 않으면 `ROLE_UNFILLED` 경고만 남고 가져오기는 막히지 않는다.
 
 `items`·`flags`·`events`·`routes`·`npcs`는 비어도 되고 생략할 수 있다. `clues`는 비어도 `{}`로 적는다. `closing`·`endings`도 생략할 수 있다. 나머지는 필수다.
 
